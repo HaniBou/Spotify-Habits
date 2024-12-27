@@ -53,8 +53,8 @@ section h2 {
   text-align: center;
   font-family: 'Roboto', Arial, sans-serif; /* Utilise une police proche de Spotify */
   font-size: 2rem;
-  font-weight: 700;
-  color: #6200ea; /* Conserve la couleur d'origine */
+  font-weight: 'bold';
+  color: #6200ea; 
   margin-bottom: 20px;
   }
 

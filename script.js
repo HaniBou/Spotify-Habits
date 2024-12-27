@@ -16,10 +16,14 @@ d3.json("Data/Hani/Enriched_StreamingHistory_Hani.json").then(function (data) {
       value,
     }));
 
-  createDonutChart(filteredGenreCounts);
+  const winningGenre = Object.entries(genreCounts).reduce((a, b) =>
+    a[1] > b[1] ? a : b
+  )[0];
+
+  createDonutChart(filteredGenreCounts, winningGenre);
 });
 
-function createDonutChart(data) {
+function createDonutChart(data, winningGenre) {
   const width = 400;
   const height = 400;
   const outerRadius = height / 2 - 10;
@@ -55,26 +59,27 @@ function createDonutChart(data) {
     .style("pointer-events", "none")
     .style("font-size", "0.9rem");
 
-  // Create the pie chart arcs
   const donut = svg
     .selectAll("path")
     .data(pie(data))
     .join("path")
     .attr("fill", (d, i) => color(d.data.category))
     .attr("d", arc)
-    .attr("opacity", 0) 
-  
-  donut.transition() 
-    .duration(2000) 
-    .attr("opacity", 1) 
+    .attr("opacity", 0);
+
+  donut
+    .transition()
+    .duration(2000)
+    .attr("opacity", 1)
     .attrTween("d", function (d) {
       const i = d3.interpolate({ startAngle: 0, endAngle: 0 }, d);
       return function (t) {
         return arc(i(t));
       };
-    }) 
+    });
 
-    donut.on("mouseover", function (event, d) {
+  donut
+    .on("mouseover", function (event, d) {
       tooltip
         .style("opacity", 1)
         .html(`<strong>${d.data.category}</strong><br>Count: ${d.data.value}`);
@@ -89,4 +94,20 @@ function createDonutChart(data) {
       tooltip.style("opacity", 0);
       d3.select(this).style("opacity", 1);
     });
+
+  setTimeout(() => {
+    svg
+      .append("text")
+      .attr("x", 0)
+      .attr("y", 0)
+      .attr("text-anchor", "middle")
+      .attr("font-size", "18px")
+      .attr("font-weight", "bold")
+      .text(`Your Jam : ${winningGenre}`)
+      .style("fill", "#6200ea")
+      .attr("opacity", 0)
+      .transition()
+      .duration(1000)
+      .attr("opacity", 1);
+  }, 1500); 
 }
