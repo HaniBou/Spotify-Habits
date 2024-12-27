@@ -51,9 +51,12 @@ footer {
 
 section h2 {
   text-align: center;
-  color: #6200ea;
+  font-family: 'Roboto', Arial, sans-serif; /* Utilise une police proche de Spotify */
+  font-size: 2rem;
+  font-weight: 700;
+  color: #6200ea; /* Conserve la couleur d'origine */
   margin-bottom: 20px;
-}
+  }
 
 svg {
   display: block;
