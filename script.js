@@ -60,10 +60,10 @@ function createDonutChart(data, winningGenre) {
     .sort(null)
     .value((d) => d.value);
 
-  const tooltip = d3
+  const tooltip_donut = d3
     .select("body")
     .append("div")
-    .attr("id", "tooltip")
+    .attr("id", "tooltip_donut")
     .style("position", "absolute")
     .style("opacity", 0)
     .style("background", "rgba(0,0,0,0.7)")
@@ -83,7 +83,7 @@ function createDonutChart(data, winningGenre) {
 
   donut
     .transition()
-    .duration(2000)
+    .duration(1500)
     .attr("opacity", 1)
     .attrTween("d", function (d) {
       const i = d3.interpolate({ startAngle: 0, endAngle: 0 }, d);
@@ -94,18 +94,18 @@ function createDonutChart(data, winningGenre) {
 
   donut
     .on("mouseover", function (event, d) {
-      tooltip
+      tooltip_donut
         .style("opacity", 1)
         .html(`<strong>${d.data.category}</strong><br>Count: ${d.data.value}`);
       d3.select(this).style("opacity", 0.7);
     })
     .on("mousemove", function (event) {
-      tooltip
+      tooltip_donut
         .style("left", `${event.pageX + 10}px`)
         .style("top", `${event.pageY - 20}px`);
     })
     .on("mouseout", function () {
-      tooltip.style("opacity", 0);
+      tooltip_donut.style("opacity", 0);
       d3.select(this).style("opacity", 1);
     });
 
@@ -123,5 +123,5 @@ function createDonutChart(data, winningGenre) {
       .transition()
       .duration(1000)
       .attr("opacity", 1);
-  }, 1500);
+  }, 1000);
 }
