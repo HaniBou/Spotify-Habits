@@ -58,5 +58,5 @@ if __name__ == "__main__":
         filetypes=[('json files', '*.json')], 
         title='Choose your streaming history file'
     )
-    output_file = "Enriched_StreamingHistory1.json"  
+    output_file = "Enriched_Streaming_History.json"  
     enrich_my_data(input_file, output_file)

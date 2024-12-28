@@ -1,26 +1,40 @@
-d3.json("Data/Hani/Enriched_StreamingHistory_Hani.json").then(function (data) {
-  const genreCounts = {};
+document.querySelectorAll(".circle").forEach((circle) => {
+  circle.addEventListener("click", function () {
+    const userId = this.id;
+    const filePath = `Data/${userId}/Enriched_Streaming_History.json`;
 
-  data.forEach((entry) => {
-    if (entry.genres) {
-      entry.genres.forEach((genre) => {
-        genreCounts[genre] = (genreCounts[genre] || 0) + 1;
+    d3.json(filePath)
+      .then(function (data) {
+        const genreCounts = {};
+
+        data.forEach((entry) => {
+          if (entry.genres) {
+            entry.genres.forEach((genre) => {
+              genreCounts[genre] = (genreCounts[genre] || 0) + 1;
+            });
+          }
+        });
+
+        const filteredGenreCounts = Object.entries(genreCounts)
+          .filter(([genre, count]) => count > 10)
+          .map(([category, value]) => ({
+            category,
+            value,
+          }));
+
+        const winningGenre = Object.entries(genreCounts).reduce((a, b) =>
+          a[1] > b[1] ? a : b
+        )[0];
+
+        d3.select("#donut-chart").selectAll("*").remove();
+
+        createDonutChart(filteredGenreCounts, winningGenre);
+      })
+      .catch((error) => {
+        console.error("Erreur lors du chargement du fichier JSON : ", error);
+        alert("Impossible de charger les données pour cet utilisateur.");
       });
-    }
   });
-
-  const filteredGenreCounts = Object.entries(genreCounts)
-    .filter(([genre, count]) => count > 500)
-    .map(([category, value]) => ({
-      category,
-      value,
-    }));
-
-  const winningGenre = Object.entries(genreCounts).reduce((a, b) =>
-    a[1] > b[1] ? a : b
-  )[0];
-
-  createDonutChart(filteredGenreCounts, winningGenre);
 });
 
 function createDonutChart(data, winningGenre) {
@@ -109,5 +123,5 @@ function createDonutChart(data, winningGenre) {
       .transition()
       .duration(1000)
       .attr("opacity", 1);
-  }, 1500); 
+  }, 1500);
 }
