@@ -214,10 +214,9 @@ document.querySelectorAll(".circle").forEach((circle) => {
               })),
             }));
 
-            console.log("spiderData", spiderData);
+          
             const percentageData = calculatePercentageByPeriod(spiderData);
 
-            console.log("percentageData", percentageData);
             d3.select("#spider-chart").selectAll("*").remove();
 
             createSpiderChart(percentageData);
