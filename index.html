@@ -12,59 +12,98 @@
     />
   </head>
   <body>
-    <!-- En-tête -->
-    <header class="cover-image"></header>
-    <div id="user-selection" class="circle-container">
-      <div class="circle" id="Abdu" data-username="Abdu">
-        <img src="Images/Profile pic/Abdu.png" alt="User 1" />
-      </div>
-      <div class="circle" id="Hani" data-username="Hani">
-        <img src="Images/Profile pic/Hani.png" alt="User 2" />
-      </div>
-      <div class="circle" id="Nassim" data-username="Nassim">
-        <img src="Images/Profile pic/Nassim.png" alt="User 3" />
-      </div>
-      <div class="circle" id="Thibault" data-username="Thibault">
-        <img src="Images/Profile pic/Thibault.png" alt="User 4" />
-      </div>
+    <div class="tabs">
+      <div class="tab active" data-tab="tab1">Visualisations actuelles</div>
+      <div class="tab" data-tab="tab2">Spider Chart</div>
     </div>
-    
 
-    <!-- Conteneur principal -->
-    <main class="grid-container">
-      <!-- Colonne gauche -->
-      <div class="left-panel">
-        <!-- Donut Chart -->
-        <section id="donut-chart" class="p-4">
-          <h2>Visualization of listened genres</h2>
-        </section>
-
-        <!-- Bar chart -->
-        <section id="Bars" class="p-4">
-          <h2>Bars</h2>
-          <!-- <svg id="extra" width="300" height="300"></svg> -->
-        </section>
+    <div class="tab-content" id="tab1">
+      <!-- En-tête -->
+      <header class="cover-image"></header>
+      <div id="user-selection" class="circle-container">
+        <div class="circle" id="Abdu" data-username="Abdu">
+          <img src="Images/Profile pic/Abdu.png" alt="User 1" />
+        </div>
+        <div class="circle" id="Hani" data-username="Hani">
+          <img src="Images/Profile pic/Hani.png" alt="User 2" />
+        </div>
+        <div class="circle" id="Nassim" data-username="Nassim">
+          <img src="Images/Profile pic/Nassim.png" alt="User 3" />
+        </div>
+        <div class="circle" id="Thibault" data-username="Thibault">
+          <img src="Images/Profile pic/Thibault.png" alt="User 4" />
+        </div>
       </div>
 
-      <!-- Colonne droite -->
-      <div class="right-panel">
-        <section id="calendar">
-          <h2>Calendrier</h2>
-          <svg id="calendar-svg" width="600" height="600"></svg>
-        </section>
+      <!-- Conteneur principal -->
+      <main class="grid-container">
+        <!-- Colonne gauche -->
+        <div class="left-panel">
+          <!-- Donut Chart -->
+          <section id="donut-chart" class="p-4">
+            <h2>Visualization of listened genres</h2>
+          </section>
+
+          <!-- Bar chart -->
+          <section id="Bars" class="p-4">
+            <h2>Bars</h2>
+            <!-- <svg id="extra" width="300" height="300"></svg> -->
+          </section>
+        </div>
+
+        <!-- Colonne droite -->
+        <div class="right-panel">
+          <section id="calendar">
+            <h2>Calendrier</h2>
+            <svg id="calendar-svg" width="600" height="600"></svg>
+          </section>
+        </div>
+      </main>
+
+      
+    </div>
+
+    <div class="tab-content active" id="tab2">
+      <div id="user-selection" class="circle-container">
+        <div class="circle" id="Abdu" data-username="Abdu">
+          <img src="Images/Profile pic/Abdu.png" alt="User 1" />
+        </div>
+        <div class="circle" id="Hani" data-username="Hani">
+          <img src="Images/Profile pic/Hani.png" alt="User 2" />
+        </div>
+        <div class="circle" id="Nassim" data-username="Nassim">
+          <img src="Images/Profile pic/Nassim.png" alt="User 3" />
+        </div>
+        <div class="circle" id="Thibault" data-username="Thibault">
+          <img src="Images/Profile pic/Thibault.png" alt="User 4" />
+        </div>
       </div>
-    </main>
+      <h2>Spider Chart</h2>
+      <div id="spider-chart"></div>
+    </div>
 
-    <!-- Pied de page -->
-    <footer>
-      <p>
-        Ce projet a été réalisé dans le cadre du cours de Data Visualization
-        enseigné par Aurélien Tabard à l’Université Claude Bernard Lyon 1
-      </p>
-      Copyright © 2024
-      </p>
-    </footer>
+    <script>
+      const tabs = document.querySelectorAll('.tab');
+      const contents = document.querySelectorAll('.tab-content');
 
+      tabs.forEach((tab) => {
+        tab.addEventListener('click', () => {
+          tabs.forEach((t) => t.classList.remove('active'));
+          contents.forEach((c) => c.classList.remove('active'));
+
+          tab.classList.add('active');
+          document.getElementById(tab.dataset.tab).classList.add('active');
+        });
+      });
+    </script>
     <script src="script.js"></script>
   </body>
+  <!-- Pied de page -->
+  <footer>
+    <p>
+      Ce projet a été réalisé dans le cadre du cours de Data Visualization
+      enseigné par Aurélien Tabard à l’Université Claude Bernard Lyon 1
+    </p>
+    Copyright © 2024
+  </footer>
 </html>
