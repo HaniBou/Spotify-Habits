@@ -7,7 +7,7 @@ from tqdm import tqdm
 CLIENT_ID = '8373d42a9f794e2fa929a3fd491eb04e'
 CLIENT_SECRET = '90b2a7e5f0ac4f24b17aebaf7089b756'
 REDIRECT_URI = 'http://localhost:8888/callback/'  
-SCOPES = 'user-read-recently-played user-top-read'
+SCOPES = ''
 
 sp = SpotifyOAuth(
     client_id=CLIENT_ID,
@@ -17,18 +17,25 @@ sp = SpotifyOAuth(
 )
 
 def get_artist_genres(artist_name):
-    token_info = sp.get_access_token()
-    headers = {"Authorization": f"Bearer {token_info['access_token']}"}
-    search_url = "https://api.spotify.com/v1/search"
-    params = {"q": artist_name, "type": "artist", "limit": 1}
+    try:
+        token_info = sp.get_cached_token()
+        if not token_info:
+            token_info = sp.refresh_access_token(sp.get_access_token())
 
-    response = requests.get(search_url, headers=headers, params=params)
-    if response.status_code == 200:
-        artists = response.json().get("artists", {}).get("items", [])
-        if artists:
-            return artists[0].get("genres", [])
-    else:
-        print(f" Error at {artist_name} : {response.status_code} - {response.text}")
+        headers = {"Authorization": f"Bearer {token_info['access_token']}"}
+        search_url = "https://api.spotify.com/v1/search"
+        params = {"q": artist_name, "type": "artist", "limit": 1}
+
+        response = requests.get(search_url, headers=headers, params=params)
+        if response.status_code == 200:
+            artists = response.json().get("artists", {}).get("items", [])
+            if artists:
+                return artists[0].get("genres", [])
+        else:
+            print(f"Error for {artist_name}: {response.status_code} - {response.text}")
+    except Exception as e:
+        print(f"Network error or exception: {e}")
+    
     return []
 
 def enrich_my_data(history_file, output_file):
@@ -58,5 +65,5 @@ if __name__ == "__main__":
         filetypes=[('json files', '*.json')], 
         title='Choose your streaming history file'
     )
-    output_file = "Enriched_Streaming_History.json"  
+    output_file = "Enriched_Streaming_History_2019_2020.json"  
     enrich_my_data(input_file, output_file)
