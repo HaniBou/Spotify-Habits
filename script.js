@@ -16,7 +16,7 @@ document.querySelectorAll(".circle").forEach((circle) => {
         });
 
         const filteredGenreCounts = Object.entries(genreCounts)
-          .filter(([genre, count]) => count > 10)
+          .filter(([genre, count]) => count > 20)
           .map(([category, value]) => ({
             category,
             value,
@@ -230,18 +230,19 @@ document.querySelectorAll(".circle").forEach((circle) => {
 });
 
 function createSpiderChart(data) {
-  const width = 1000;
-  const height = 500;
+  const width = 800;
+  const height = 400;
   const radius = Math.min(width, height) / 2;
   const levels = 5;
 
   const svg = d3
-    .select("#spider-chart")
-    .append("svg")
-    .attr("width", width)
-    .attr("height", height)
-    .append("g")
-    .attr("transform", `translate(${width / 2}, ${height / 2})`);
+  .select("#spider-chart")
+  .append("svg")
+  .attr("width", width + 100) 
+  .attr("height", height + 100) 
+  .append("g")
+  .attr("transform", `translate(${(width + 100) / 2}, ${(height + 100) / 2})`);
+
 
   const angleSlice = (Math.PI * 2) / data[0].values.length;
 
