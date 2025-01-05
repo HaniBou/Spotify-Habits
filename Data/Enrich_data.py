@@ -3,11 +3,12 @@ import requests
 from spotipy.oauth2 import SpotifyOAuth
 from tkinter import filedialog
 from tqdm import tqdm 
+import time
 
 CLIENT_ID = '8373d42a9f794e2fa929a3fd491eb04e'
 CLIENT_SECRET = '90b2a7e5f0ac4f24b17aebaf7089b756'
 REDIRECT_URI = 'http://localhost:8888/callback/'  
-SCOPES = ''
+SCOPES = 'user-library-read'
 
 sp = SpotifyOAuth(
     client_id=CLIENT_ID,
