@@ -129,12 +129,10 @@ function createDonutChart(data, winningGenre) {
 // ------------- SPIDER CHARTS -------------
 
 function getPeriod(date, periods) {
-
   date = date.slice(5);
 
   for (const [key, ranges] of Object.entries(periods)) {
     for (const range of ranges) {
-
       const start = range.debut;
       const end = range.fin;
 
@@ -175,6 +173,21 @@ function calculatePercentageByPeriod(data) {
       values: percentageValues,
     };
   });
+}
+
+function maxValue(data) {
+  let max = 0;
+  for (const genre of data) {
+    for (const valueObj of genre.values) {
+      // console.log("value", valueObj.value, "current max", max);
+      if (Number(valueObj.value) > max) {
+        max = Number(valueObj.value);
+        // console.log("New max", max);
+      }
+    }
+  }
+  // console.log("Final max in function:", max);
+  return max;
 }
 
 document.querySelectorAll(".circle").forEach((circle) => {
@@ -218,7 +231,6 @@ document.querySelectorAll(".circle").forEach((circle) => {
               })),
             }));
 
-          
             const percentageData = calculatePercentageByPeriod(spiderData);
 
             d3.select("#spider-chart").selectAll("*").remove();
@@ -239,20 +251,28 @@ function createSpiderChart(data) {
   const radius = Math.min(width, height) / 2;
   const levels = 5;
 
-  const svg = d3
-  .select("#spider-chart")
-  .append("svg")
-  .attr("width", width + 100) 
-  .attr("height", height + 100) 
-  .append("g")
-  .attr("transform", `translate(${(width + 100) / 2}, ${(height + 100) / 2})`);
+  const max = maxValue(data);
+  console.log("Hors fnction", max);
 
+  const valMax = (Math.floor(max / 10)+1) * 10;
+  console.log("valMax", valMax);
+
+  const svg = d3
+    .select("#spider-chart")
+    .append("svg")
+    .attr("width", width + 100)
+    .attr("height", height + 100)
+    .append("g")
+    .attr(
+      "transform",
+      `translate(${(width + 100) / 2}, ${(height + 100) / 2})`
+    );
 
   const angleSlice = (Math.PI * 2) / data[0].values.length;
 
   const radialScale = d3
     .scaleLinear()
-    .domain([0, 100]) // Domain for percentage
+    .domain([0, valMax]) // Domain for percentage
     .range([0, radius]);
 
   const colorScale = d3.scaleOrdinal(d3.schemeCategory10);
@@ -272,6 +292,7 @@ function createSpiderChart(data) {
   // Draw grid
   for (let level = 1; level <= levels; level++) {
     const levelFactor = (radius / levels) * level;
+    const oui = valMax/levels * level;
     svg
       .append("circle")
       .attr("r", levelFactor)
@@ -285,7 +306,7 @@ function createSpiderChart(data) {
       .attr("y", -levelFactor)
       .attr("text-anchor", "start")
       .attr("font-size", "12px")
-      .text(`${(level * 100) / levels}%`);
+      .text(`${oui}%`);
   }
 
   // Draw axes and labels
@@ -333,39 +354,38 @@ function createSpiderChart(data) {
 
     const closedPath = `M ${pathData} Z`;
 
-  // Draw the filled area
-  const path = svg
-  .append("path")
-  .attr("d", closedPath)
-  .attr("fill", color)
-  .attr("fill-opacity", 0.3) 
-  .attr("stroke", color)
-  .attr("stroke-width", 2)
-  .attr("stroke-dasharray", function () {
-    return this.getTotalLength(); 
-  })
-  .attr("stroke-dashoffset", function () {
-    return this.getTotalLength(); 
-  })
-  .on("mouseover", function () {
-            d3.select(this).attr("fill-opacity", 0.6).attr("stroke-width", 3);
-            tooltip.style("opacity", 1).html(`Style: ${d.genre}`);
-          })
-          .on("mousemove", function (event) {
-            tooltip
-              .style("left", `${event.pageX + 10}px`)
-              .style("top", `${event.pageY - 20}px`);
-          })
-          .on("mouseout", function () {
-            d3.select(this).attr("fill-opacity", 0.3).attr("stroke-width", 2);
-            tooltip.style("opacity", 0);
-          });
-path
-  .transition()
-  .duration(1000) 
-  .ease(d3.easeCubic) 
-  .attr("stroke-dashoffset", 0); 
-  
+    // Draw the filled area
+    const path = svg
+      .append("path")
+      .attr("d", closedPath)
+      .attr("fill", color)
+      .attr("fill-opacity", 0.3)
+      .attr("stroke", color)
+      .attr("stroke-width", 2)
+      .attr("stroke-dasharray", function () {
+        return this.getTotalLength();
+      })
+      .attr("stroke-dashoffset", function () {
+        return this.getTotalLength();
+      })
+      .on("mouseover", function () {
+        d3.select(this).attr("fill-opacity", 0.6).attr("stroke-width", 3);
+        tooltip.style("opacity", 1).html(`Style: ${d.genre}`);
+      })
+      .on("mousemove", function (event) {
+        tooltip
+          .style("left", `${event.pageX + 10}px`)
+          .style("top", `${event.pageY - 20}px`);
+      })
+      .on("mouseout", function () {
+        d3.select(this).attr("fill-opacity", 0.3).attr("stroke-width", 2);
+        tooltip.style("opacity", 0);
+      });
+    path
+      .transition()
+      .duration(1000)
+      .ease(d3.easeCubic)
+      .attr("stroke-dashoffset", 0);
 
     // Add points with tooltips
     d.values.forEach((v, j) => {
