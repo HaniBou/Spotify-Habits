@@ -2,7 +2,7 @@ import json
 import glob
 from datetime import datetime
 
-user = "Thibault"
+user = "Hani"
 # Chemin vers les fichiers JSON
 chemin_fichiers = user + "/Spotify Extended Streaming History/*.json"
 
