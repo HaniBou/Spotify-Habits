@@ -150,6 +150,12 @@ toggle.addEventListener("change", () => {
   }
 });
 
+function maxValue(data) {
+  return Math.max(
+    ...data.map((d) => Math.max(...d.values.map((v) => v.value)))
+  );
+}
+
 function getPeriod(date, periods) {
   date = date.slice(5);
 
@@ -166,52 +172,6 @@ function getPeriod(date, periods) {
   return "unknown";
 }
 
-function calculatePercentageByPeriod(data) {
-  const periods = data[0]?.values.map((item) => item.period) || [];
-
-  const totalByPeriod = {};
-  periods.forEach((period) => {
-    totalByPeriod[period] = data.reduce((sum, genreData) => {
-      const periodValue =
-        genreData.values.find((item) => item.period === period)?.value || 0;
-      return sum + periodValue;
-    }, 0);
-  });
-
-  return data.map((genreData) => {
-    const percentageValues = genreData.values.map((item) => {
-      const totalForPeriod = totalByPeriod[item.period];
-      const percentage = totalForPeriod
-        ? ((item.value / totalForPeriod) * 100).toFixed(2)
-        : 0;
-      return {
-        period: item.period,
-        value: percentage,
-      };
-    });
-
-    return {
-      genre: genreData.genre,
-      values: percentageValues,
-    };
-  });
-}
-
-function maxValue(data) {
-  let max = 0;
-  for (const genre of data) {
-    for (const valueObj of genre.values) {
-      // console.log("value", valueObj.value, "current max", max);
-      if (Number(valueObj.value) > max) {
-        max = Number(valueObj.value);
-        // console.log("New max", max);
-      }
-    }
-  }
-  // console.log("Final max in function:", max);
-  return max;
-}
-
 function processStreamingData(data, periods, genreCounts) {
   data.forEach((entry) => {
     if (entry.genres && entry.ts) {
@@ -219,8 +179,7 @@ function processStreamingData(data, periods, genreCounts) {
       if (period !== "unknown") {
         entry.genres.forEach((genre) => {
           if (!genreCounts[genre]) genreCounts[genre] = {};
-          genreCounts[genre][period] =
-            (genreCounts[genre][period] || 0) + 1;
+          genreCounts[genre][period] = (genreCounts[genre][period] || 0) + 1;
         });
       }
     }
@@ -247,34 +206,104 @@ function generateSpiderData(topGenres, periods) {
   }));
 }
 
+function calculatePercentageByPeriod(data) {
+  const periods = data[0]?.values.map((item) => item.period) || [];
+
+  const totalByPeriod = {};
+  periods.forEach((period) => {
+    totalByPeriod[period] = data.reduce((sum, genreData) => {
+      const periodValue =
+        genreData.values.find((item) => item.period === period)?.value || 0;
+      return sum + periodValue;
+    }, 0);
+  });
+
+  
+
+  return data.map((genreData) => {
+    const percentageValues = genreData.values.map((item) => {
+      const totalForPeriod = totalByPeriod[item.period];
+      const percentage = totalForPeriod
+        ? ((item.value / totalForPeriod) * 100).toFixed(2)
+        : 0;
+      return {
+        period: item.period,
+        value: percentage,
+      };
+    });
+
+    return {
+      genre: genreData.genre,
+      values: percentageValues,
+    };
+  });
+}
+
+function loadSpiderChart(userId, container, periods) {
+ const filePath = `Data/${userId}/Enriched_Streaming_History.json`;
+
+  d3.json(filePath)
+    .then((data) => {
+      const genreCounts = {};
+
+      console.log("periods", periods);
+
+      processStreamingData(data, periods, genreCounts);
+
+      const topGenres = getTopGenres(genreCounts);
+
+      const spiderData = generateSpiderData(topGenres, periods);
+
+      const percentageData = calculatePercentageByPeriod(spiderData);
+
+      d3.select(container).selectAll("*").remove();
+      createSpiderChart(percentageData, container);
+    })
+    .catch((error) => console.error("Erreur chargement des données:", error));
+}
+
+// Chargement de deux Spider Charts
+function loadSpiderCharts(userIds, periods) {
+  d3.select("#spider-chart").selectAll("*").remove();
+  d3.select("#spider-chart-compare").selectAll("*").remove();
+
+  console.log("userIds", userIds);
+
+  userIds.forEach((userId, index) => {
+    const container = index === 0 ? "#spider-chart" : "#spider-chart-compare";
+    loadSpiderChart(userId, container, periods);
+  });
+}
 
 document.querySelectorAll(".circle").forEach((circle) => {
   circle.addEventListener("click", function () {
     const userId = this.id;
-    const filePath = `Data/${userId}/Enriched_Streaming_History.json`;
     d3.json("Data/periode.json")
       .then((loadedPeriods) => {
+
         const periods = loadedPeriods;
 
-        d3.json(filePath)
-          .then((data) => {
-            const genreCounts = {};
+        if (toggle.checked) {
+          // Mode comparaison : sélectionner deux utilisateurs max
+          if (!selectedUsers.includes(userId)) {
+            selectedUsers.push(userId);
+          }
+          if (selectedUsers.length > 2) {
+            alert("Vous ne pouvez sélectionner que deux utilisateurs.");
+            selectedUsers.pop();
+          }
 
-            processStreamingData(data, periods, genreCounts);
+          if (selectedUsers.length === 2) {
+            loadSpiderCharts(selectedUsers, periods);
+          }
+        } else {
+          // Mode par défaut : un seul utilisateur
+          selectedUsers = [userId];
+          loadSpiderChart(userId, "#spider-chart", periods);
+        }
 
-            const topGenres = getTopGenres(genreCounts);
-
-            const spiderData = generateSpiderData(topGenres, periods);
-
-            const percentageData = calculatePercentageByPeriod(spiderData);
-
-            d3.select("#spider-chart").selectAll("*").remove();
-
-            createSpiderChart(percentageData);
-          })
-          .catch((error) =>
-            console.error("Error loading streaming data:", error)
-          );
+        const filePath = `Data/${userId}/Enriched_Streaming_History.json`;
+        
       })
       .catch((error) => console.error("Error loading periods:", error));
   });
@@ -482,5 +511,3 @@ function createSpiderChart(data) {
       .text(d.genre);
   });
 }
-
-
