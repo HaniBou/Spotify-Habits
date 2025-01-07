@@ -15,13 +15,13 @@
   <body>
     <!-- Onglets de navigation -->
     <div class="tabs">
-      <div class="tab active" data-tab="tab1">Visualisations actuelles</div>
-      <div class="tab" data-tab="tab2">Spider Chart</div>
+      <div class="tab" data-tab="tab1">Visualisations actuelles</div>
+      <div class="tab active" data-tab="tab2">Spider Chart</div>
       <div class="tab" data-tab="tab3">À propos</div>
     </div>
 
     <!-- Contenu des onglets -->
-    <div class="tab-content active" id="tab1">
+    <div class="tab-content" id="tab1">
       <!-- En-tête -->
       <header class="cover-image"></header>
 
@@ -66,7 +66,7 @@
       </main>
     </div>
 
-    <div class="tab-content" id="tab2">
+    <div class="tab-content active" id="tab2">
       <div id="user-selection" class="circle-container">
         <div class="circle" id="Abdu" data-username="Abdu">
           <img src="Images/Profile pic/Abdu.png" alt="User 1" />
@@ -81,8 +81,17 @@
           <img src="Images/Profile pic/Thibault.png" alt="User 4" />
         </div>
       </div>
-      <h2>Spider Chart</h2>
-      <div id="spider-chart"></div>
+      <div class="toggle-container">
+        <label class="switch">
+          <input type="checkbox" id="spider-toggle" />
+          <span class="slider"></span>
+        </label>
+        <span id="toggle-label">Mode Comparaison</span>
+      </div>
+      <div id="spider-chart-container">
+        <div id="spider-chart"></div>
+        <div id="spider-chart-compare" style="display: none;"></div>
+      </div>
     </div>
 
     <!-- About -->

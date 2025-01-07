@@ -128,6 +128,28 @@ function createDonutChart(data, winningGenre) {
 
 // ------------- SPIDER CHARTS -------------
 
+// Gestion du toggle
+const toggle = document.getElementById("spider-toggle");
+const toggleLabel = document.getElementById("toggle-label");
+const spiderChartContainer = document.getElementById("spider-chart-container");
+const spiderChartCompare = document.getElementById("spider-chart-compare");
+
+let selectedUsers = [];
+
+// Bascule du mode comparatif
+toggle.addEventListener("change", () => {
+  if (toggle.checked) {
+    toggleLabel.textContent = "Mode Comparaison activé";
+    spiderChartCompare.style.display = "block";
+    selectedUsers = [];
+  } else {
+    toggleLabel.textContent = "Mode Comparaison désactivé";
+    spiderChartCompare.style.display = "none";
+    selectedUsers = [];
+    d3.select("#spider-chart").selectAll("*").remove();
+  }
+});
+
 function getPeriod(date, periods) {
   date = date.slice(5);
 
@@ -190,6 +212,42 @@ function maxValue(data) {
   return max;
 }
 
+function processStreamingData(data, periods, genreCounts) {
+  data.forEach((entry) => {
+    if (entry.genres && entry.ts) {
+      const period = getPeriod(entry.ts, periods);
+      if (period !== "unknown") {
+        entry.genres.forEach((genre) => {
+          if (!genreCounts[genre]) genreCounts[genre] = {};
+          genreCounts[genre][period] =
+            (genreCounts[genre][period] || 0) + 1;
+        });
+      }
+    }
+  });
+}
+
+function getTopGenres(genreCounts) {
+  return Object.entries(genreCounts)
+    .sort(
+      (a, b) =>
+        Object.values(b[1]).reduce((acc, v) => acc + v, 0) -
+        Object.values(a[1]).reduce((acc, v) => acc + v, 0)
+    )
+    .slice(0, 5);
+}
+
+function generateSpiderData(topGenres, periods) {
+  return topGenres.map(([genre, counts]) => ({
+    genre,
+    values: Object.keys(periods).map((key) => ({
+      period: key,
+      value: counts[key] || 0,
+    })),
+  }));
+}
+
+
 document.querySelectorAll(".circle").forEach((circle) => {
   circle.addEventListener("click", function () {
     const userId = this.id;
@@ -202,34 +260,11 @@ document.querySelectorAll(".circle").forEach((circle) => {
           .then((data) => {
             const genreCounts = {};
 
-            data.forEach((entry) => {
-              if (entry.genres && entry.ts) {
-                const period = getPeriod(entry.ts, periods);
-                if (period !== "unknown") {
-                  entry.genres.forEach((genre) => {
-                    if (!genreCounts[genre]) genreCounts[genre] = {};
-                    genreCounts[genre][period] =
-                      (genreCounts[genre][period] || 0) + 1;
-                  });
-                }
-              }
-            });
+            processStreamingData(data, periods, genreCounts);
 
-            const topGenres = Object.entries(genreCounts)
-              .sort(
-                (a, b) =>
-                  Object.values(b[1]).reduce((acc, v) => acc + v, 0) -
-                  Object.values(a[1]).reduce((acc, v) => acc + v, 0)
-              )
-              .slice(0, 5);
+            const topGenres = getTopGenres(genreCounts);
 
-            const spiderData = topGenres.map(([genre, counts]) => ({
-              genre,
-              values: Object.keys(periods).map((key) => ({
-                period: key,
-                value: counts[key] || 0,
-              })),
-            }));
+            const spiderData = generateSpiderData(topGenres, periods);
 
             const percentageData = calculatePercentageByPeriod(spiderData);
 
@@ -254,7 +289,7 @@ function createSpiderChart(data) {
   const max = maxValue(data);
   console.log("Hors fnction", max);
 
-  const valMax = (Math.floor(max / 10)+1) * 10;
+  const valMax = (Math.floor(max / 10) + 1) * 10;
   console.log("valMax", valMax);
 
   const svg = d3
@@ -292,7 +327,7 @@ function createSpiderChart(data) {
   // Draw grid
   for (let level = 1; level <= levels; level++) {
     const levelFactor = (radius / levels) * level;
-    const oui = valMax/levels * level;
+    const oui = (valMax / levels) * level;
     svg
       .append("circle")
       .attr("r", levelFactor)
@@ -447,3 +482,5 @@ function createSpiderChart(data) {
       .text(d.genre);
   });
 }
+
+
