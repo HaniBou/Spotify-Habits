@@ -4,7 +4,9 @@ from datetime import datetime
 
 user = "Thibault"
 # Chemin vers les fichiers JSON
-chemin_fichiers = user + "\Spotify Extended Streaming History/*.json"
+chemin_fichiers = user + "/Spotify Extended Streaming History/*.json"
+
+print(chemin_fichiers)
 
 # Liste pour stocker les données fusionnées
 data_fusionnee = []
@@ -20,11 +22,7 @@ for fichier in glob.glob(chemin_fichiers):
                 data = [data]
             # Filtrer les entrées de 2024 et les ajouter à la liste fusionnée
             for entree in data:
-                if 'ts' in entree:
-                    date_obj = datetime.strptime(entree['ts'], "%Y-%m-%dT%H:%M:%SZ")
-                    
-                    if date_obj.year == 2024:
-                        data_fusionnee.append(entree)
+                data_fusionnee.append(entree)
         except json.JSONDecodeError:
             print(f"Erreur de lecture du fichier : {fichier}")
 

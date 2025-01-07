@@ -5,8 +5,8 @@ from tkinter import filedialog
 from tqdm import tqdm 
 import time
 
-CLIENT_ID = '8373d42a9f794e2fa929a3fd491eb04e'
-CLIENT_SECRET = '90b2a7e5f0ac4f24b17aebaf7089b756'
+CLIENT_ID = '7bae935566d648d38283f62986ad9625'
+CLIENT_SECRET = 'ebb188d363f4423ca406d4f68413fdd9'
 REDIRECT_URI = 'http://localhost:8888/callback/'  
 SCOPES = 'user-library-read'
 

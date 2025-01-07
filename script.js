@@ -129,12 +129,16 @@ function createDonutChart(data, winningGenre) {
 // ------------- SPIDER CHARTS -------------
 
 function getPeriod(date, periods) {
-  const targetDate = new Date(date);
+
+  date = date.slice(5);
+
   for (const [key, ranges] of Object.entries(periods)) {
     for (const range of ranges) {
-      const start = new Date(range.debut);
-      const end = new Date(range.fin);
-      if (targetDate >= start && targetDate <= end) {
+
+      const start = range.debut;
+      const end = range.fin;
+
+      if (date >= start && date <= end) {
         return key;
       }
     }
