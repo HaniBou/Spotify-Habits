@@ -300,14 +300,15 @@ function createSpiderChart(data) {
       .attr("stroke", "#ccc");
 
     // Add labels
-    const labelX = Math.cos(angle) * (radius + 20);
+    const labelX = Math.cos(angle) * (radius + 40);
     const labelY = Math.sin(angle) * (radius + 20);
     svg
       .append("text")
       .attr("x", labelX)
       .attr("y", labelY)
       .attr("text-anchor", "middle")
-      .attr("font-size", "12px")
+      .attr("font-weight", "bold")
+      .attr("font-size", "14px")
       .text(d.period);
   });
 
@@ -328,27 +329,39 @@ function createSpiderChart(data) {
 
     const closedPath = `M ${pathData} Z`;
 
-    // Add filled area with interactivity
-    svg
-      .append("path")
-      .attr("d", closedPath)
-      .attr("fill", color)
-      .attr("fill-opacity", 0.3)
-      .attr("stroke", color)
-      .attr("stroke-width", 2)
-      .on("mouseover", function () {
-        d3.select(this).attr("fill-opacity", 0.6).attr("stroke-width", 3);
-        tooltip.style("opacity", 1).html(`Style: ${d.genre}`);
-      })
-      .on("mousemove", function (event) {
-        tooltip
-          .style("left", `${event.pageX + 10}px`)
-          .style("top", `${event.pageY - 20}px`);
-      })
-      .on("mouseout", function () {
-        d3.select(this).attr("fill-opacity", 0.3).attr("stroke-width", 2);
-        tooltip.style("opacity", 0);
-      });
+  // Draw the filled area
+  const path = svg
+  .append("path")
+  .attr("d", closedPath)
+  .attr("fill", color)
+  .attr("fill-opacity", 0.3) 
+  .attr("stroke", color)
+  .attr("stroke-width", 2)
+  .attr("stroke-dasharray", function () {
+    return this.getTotalLength(); 
+  })
+  .attr("stroke-dashoffset", function () {
+    return this.getTotalLength(); 
+  })
+  .on("mouseover", function () {
+            d3.select(this).attr("fill-opacity", 0.6).attr("stroke-width", 3);
+            tooltip.style("opacity", 1).html(`Style: ${d.genre}`);
+          })
+          .on("mousemove", function (event) {
+            tooltip
+              .style("left", `${event.pageX + 10}px`)
+              .style("top", `${event.pageY - 20}px`);
+          })
+          .on("mouseout", function () {
+            d3.select(this).attr("fill-opacity", 0.3).attr("stroke-width", 2);
+            tooltip.style("opacity", 0);
+          });
+path
+  .transition()
+  .duration(1000) 
+  .ease(d3.easeCubic) 
+  .attr("stroke-dashoffset", 0); 
+  
 
     // Add points with tooltips
     d.values.forEach((v, j) => {
