@@ -11,15 +11,21 @@
       rel="stylesheet"
     />
   </head>
+
   <body>
+    <!-- Onglets de navigation -->
     <div class="tabs">
       <div class="tab active" data-tab="tab1">Visualisations actuelles</div>
       <div class="tab" data-tab="tab2">Spider Chart</div>
+      <div class="tab" data-tab="tab3">À propos</div>
     </div>
 
+    <!-- Contenu des onglets -->
     <div class="tab-content active" id="tab1">
       <!-- En-tête -->
       <header class="cover-image"></header>
+
+      <!-- Sélection de l'utilisateur -->
       <div id="user-selection" class="circle-container">
         <div class="circle" id="Abdu" data-username="Abdu">
           <img src="Images/Profile pic/Abdu.png" alt="User 1" />
@@ -47,7 +53,6 @@
           <!-- Bar chart -->
           <section id="Bars" class="p-4">
             <h2>Bars</h2>
-            <!-- <svg id="extra" width="300" height="300"></svg> -->
           </section>
         </div>
 
@@ -59,8 +64,6 @@
           </section>
         </div>
       </main>
-
-      
     </div>
 
     <div class="tab-content" id="tab2">
@@ -80,6 +83,61 @@
       </div>
       <h2>Spider Chart</h2>
       <div id="spider-chart"></div>
+    </div>
+
+    <!-- About -->
+    <div class="tab-content" id="tab3" > <!--style="background-image: url('images/banner/banner.avif'); background-size: cover; background-position: center; padding: 40px;"-->
+      <h2>À propos</h2>
+
+      <section>
+        <h3>Source des données</h3>
+        <p>
+          Les données utilisées dans ce projet proviennent de la plateforme Spotify. En effet, Spotify offre la possibilité d'accéder à des données personnelles sur les utilisateurs, via son API ouverte. Ces données incluent des informations détaillées sur les genres musicaux écoutés, les artistes, les morceaux et d'autres comportements d'écoute.
+        </p>
+        <p>
+          Chaque utilisateur peut obtenir ses propres données via la plateforme, après avoir accordé l'accès à son compte Spotify. Les informations utilisées dans ce projet sont donc personnelles et spécifiques à chaque utilisateur, respectant la confidentialité et les choix de l'utilisateur.
+        </p>
+      </section>
+
+      <section>
+        <h3>Objectif du projet</h3>
+        <p>
+          L'objectif de ce projet est de permettre aux utilisateurs de visualiser leurs données musicales personnelles, en mettant en lumière les genres musicaux qu'ils écoutent, ainsi que l'évolution de leurs habitudes d'écoute selon différents contextes tels que les périodes de cours ou de travail.
+        </p>
+        <p>
+          Les visualisations proposées sont interactives, offrant à chaque utilisateur la possibilité d'explorer ses propres préférences musicales et de les comparer avec celles d'autres utilisateurs, permettant ainsi une analyse plus approfondie de ses habitudes d'écoute.
+        </p>
+      </section>
+
+      <section>
+        <h3>Traitement des données</h3>
+        <p>
+          Les données fournies par Spotify sont initialement stockées dans une base de données locale. Toutefois, ces données ne contiennent pas toutes les informations nécessaires, notamment les genres des titres. Pour enrichir ces données, nous avons utilisé l'API de Spotify, qui nous permet d'obtenir des informations détaillées sur les genres associés à chaque morceau de musique.
+        </p>
+        <p>
+          Un des défis majeurs rencontrés durant ce processus a été la gestion des genres. En effet, un titre peut être associé à plusieurs genres, ce qui rend le filtrage et l'agrégation des informations complexes. Pour résoudre cela, nous avons dû ...
+        </p>
+        <p>
+          Après cette phase d'enrichissement et de traitement, les données ont été agrégées et transformées dans des formats adaptés aux différents types de graphiques et visualisations proposées dans ce projet. Cela permet d'offrir une représentation claire et précise des habitudes d'écoute de chaque utilisateur.
+        </p>
+      </section>
+
+      <section>
+        <h3>Source des codes utilisés</h3>
+        <p>
+          Le projet utilise principalement la bibliothèque JavaScript <a href="https://d3js.org" target="_blank">D3.js</a> pour la création de graphiques interactifs.
+        </p>
+        <p>
+          Le <strong>Donut Chart</strong> a été inspiré du code fourni sur <a href="https://observablehq.com/@d3/pie-chart-update" target="_blank">Observable</a>.
+        </p>
+      </section>
+
+      <section>
+        <h3>Contributions</h3>
+        <p>
+          ....
+        </p>
+      </section>
     </div>
 
     <script>

@@ -174,3 +174,11 @@ svg {
 .tab-content.active {
   display: block;
 }
+
+#tab3 p {
+  text-align: justify;
+}
+
+/* footer p {
+  text-align: center; 
+} */
