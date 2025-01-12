@@ -168,7 +168,8 @@ svg {
 
 .tab-content {
   display: none;
-  padding: 20px;
+  padding: 0px;
+  padding-bottom: 20px;
 }
 
 .tab-content.active {
