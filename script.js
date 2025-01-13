@@ -5,26 +5,8 @@ document.querySelectorAll(".circle").forEach((circle) => {
 
     d3.json(filePath)
       .then(function (data) {
-        const genreCounts = {};
-
-        data.forEach((entry) => {
-          if (entry.genres) {
-            entry.genres.forEach((genre) => {
-              genreCounts[genre] = (genreCounts[genre] || 0) + 1;
-            });
-          }
-        });
-
-        const filteredGenreCounts = Object.entries(genreCounts)
-          .filter(([genre, count]) => count > 20)
-          .map(([category, value]) => ({
-            category,
-            value,
-          }));
-
-        const winningGenre = Object.entries(genreCounts).reduce((a, b) =>
-          a[1] > b[1] ? a : b
-        )[0];
+        
+        let [filteredGenreCounts, winningGenre] = getCountsAndWinningGenre(data);
 
         d3.select("#donut-chart").selectAll("*").remove();
 
@@ -33,8 +15,8 @@ document.querySelectorAll(".circle").forEach((circle) => {
         d3.select("#timeline_chart").selectAll("*").remove();
         createTimeline(data, 2024);
 
-        const start_date = new Date("2015-01-01"); // TODO : use selected value insted of only hardcoded values
-        const end_date = new Date("2024-12-31");
+        const start_date = d3.min(data, (d)=>new Date(d.ts)); // TODO : use selected value insted of only hardcoded values
+        const end_date = d3.max(data, (d)=>new Date(d.ts));
         createBarChart(data, start_date, end_date);
       })
       .catch((error) => {
@@ -519,6 +501,8 @@ function createSpiderChart(data) {
   });
 }
 
+// ------------- TIMELINE -------------
+
 function createTimeline(data, year){
   const containerWidth = 800;
   const svgWidth = containerWidth
@@ -733,6 +717,14 @@ function createTimeline(data, year){
              * TODO : TRANSITION SUR LES RECTANGLES SÉLECTIONNÉS
             */
             
+            let dataSubset = data.filter(d => new Date(d.ts) >= start && new Date(d.ts) <= end);
+            console.log(dataSubset);
+            createBarChart(dataSubset, start, end);
+
+            let [genreCounts, winningGenre] = getCountsAndWinningGenre(dataSubset);
+            d3.select("#donut-chart").selectAll("*").remove();
+            createDonutChart(genreCounts, winningGenre);
+
             // Pour effacer la sélection
             // brushGroup.call(brush.clear)
           }
@@ -864,4 +856,29 @@ function createBarChart(data, start_date, end_date) {
         .style("font-size", "12px")
         .style("alignment-baseline", "middle");
   });
+}
+
+function getCountsAndWinningGenre(data) {
+  const genreCounts = {};
+
+  data.forEach((entry) => {
+    if (entry.genres) {
+      entry.genres.forEach((genre) => {
+        genreCounts[genre] = (genreCounts[genre] || 0) + 1;
+      });
+    }
+  });
+
+  const filteredGenreCounts = Object.entries(genreCounts)
+    .filter(([genre, count]) => count > 20)
+    .map(([category, value]) => ({
+      category,
+      value,
+    }));
+
+  const winningGenre = Object.entries(genreCounts).reduce((a, b) =>
+    a[1] > b[1] ? a : b
+  )[0];
+
+  return [filteredGenreCounts, winningGenre];
 }
