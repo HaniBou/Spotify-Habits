@@ -568,7 +568,7 @@ function createTimeline(data, year){
   
   const axis = d3.axisBottom(timeScale)
     .ticks(d3.timeMonth.every(1))
-    .tickFormat(d3.timeFormat('%B'));
+    .tickFormat(d => capitalize(d.toLocaleString('fr-FR', { month: 'long' })));
     
     svg.append('g')
     .attr('transform', `translate(0, ${height+2})`)
@@ -701,7 +701,7 @@ function createTimeline(data, year){
           // Update the axis
           const axis = d3.axisBottom(timeScale)
             .ticks(d3.timeMonth.every(1))
-            .tickFormat(d3.timeFormat('%B'));
+            .tickFormat(d => capitalize(d.toLocaleString('fr-FR', { month: 'long' })));
         
           d3.select('#timeline').select('g')
             .transition()
@@ -732,6 +732,21 @@ function createTimeline(data, year){
 
             // Pour effacer la sélection
             // brushGroup.call(brush.clear)
+
+            // Pour afficher un label au dessus de la sélection
+            const locale = 'fr-FR';
+            const options = { year: 'numeric', month: 'long', day: 'numeric' };
+            const formattedStart = start.toLocaleString(locale, options);
+            const formattedEnd = end.toLocaleString(locale, options);
+            let label = formattedStart + ' — ' + formattedEnd;
+            d3.select('#brushLabel').remove();
+            svg.append('text')
+              .attr('id', 'brushLabel')
+              .attr('x', selection[0]+(selection[1]-selection[0])/2)
+              .attr('y', height - barHeight*1.5 - 3)
+              .attr('text-anchor', 'middle')
+              .attr('font-size', '14px')
+              .text(label);
           }
         }
 
@@ -886,4 +901,8 @@ function getCountsAndWinningGenre(data) {
   )[0];
 
   return [filteredGenreCounts, winningGenre];
+}
+
+function capitalize(string) {
+  return string.charAt(0).toUpperCase() + string.slice(1);
 }
