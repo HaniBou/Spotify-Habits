@@ -792,6 +792,9 @@ function createBarChart(data, start_date, end_date) {
   const height = 400;
   const margin = { top: 20, right: 30, bottom: 40, left: 50 };
 
+  // empty the container
+  d3.select(barChartContainer).selectAll("*").remove();
+  
   const svg = d3.select(barChartContainer)
       .append("svg")
       .attr("width", width)
