@@ -1,23 +1,14 @@
-image: alpine:latest
-
-before_script:
-  - echo "No installation steps required for a static site."
-
+# .gitlab-ci.yml
+stages:
+  - deploy
 
 pages:
+  stage: deploy
   script:
-    # Créer le répertoire public
     - mkdir public
-    # Copier tout dans le répertoire public, en excluant le répertoire public lui-même
-    - find . -not -path "./public*" -exec cp -r {} public/ \;
-    # Compresser les fichiers volumineux dans le dossier data
-    - find public/data -type f -name "*.json" -exec gzip -9 {} \;
-    - find public/data -type f -name "*.csv" -exec gzip -9 {} \;
-    # Optionnel : lister les fichiers volumineux pour vérifier
-    - du -ah public/Data | sort -rh | head -20
+    - cp -r * public
   artifacts:
     paths:
       - public
-    expire_in: 1 week
-  rules:
-    - if: $CI_COMMIT_REF_NAME == $CI_DEFAULT_BRANCH
+  only:
+    - main  # Changez "main" en fonction de votre branche par défaut
