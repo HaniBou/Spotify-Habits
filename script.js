@@ -172,7 +172,6 @@ toggle.addEventListener("change", () => {
   } else {
     toggleLabel.textContent = "Mode Comparaison désactivé";
     section2.classList.add('hidden');
-    d3.select("#spider-chart").selectAll("*").remove();
   }
 });
 
