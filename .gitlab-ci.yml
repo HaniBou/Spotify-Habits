@@ -10,9 +10,12 @@ pages:
     - cp script.js .public/
     - cp -r Images .public/
     - mkdir -p .public/Data
-    - cp Data/Abdu/Enriched_Streaming_History.json .public/Data/
-    - cp Data/Thibault/Enriched_Streaming_History.json .public/Data/
-    - cp Data/Hani/Enriched_Streaming_History.json .public/Data/
+    - mkdir -p .public/Data/Abdu
+    - mkdir -p .public/Data/Thibault
+    - mkdir -p .public/Data/Hani
+    - cp Data/Abdu/Enriched_Streaming_History.json .public/Data/Abdu
+    - cp Data/Thibault/Enriched_Streaming_History.json .public/Data/Thibault
+    - cp Data/Hani/Enriched_Streaming_History.json .public/Data/Hani
     - cp Data/periode.json .public/Data/
     - mv .public public
   artifacts:
