@@ -321,3 +321,7 @@ input:checked + .slider:before {
 #yearSelect {
   margin-left: 10px;
 }
+
+#tab3 {
+  padding: 0 3rem;
+}
