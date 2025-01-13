@@ -770,7 +770,7 @@ function createTimeline(data, year){
             let [genreCounts, winningGenre] = getCountsAndWinningGenre(dataSubset);
             d3.select("#donut-chart").selectAll("*").remove();
             createDonutChart(genreCounts, winningGenre);
-            
+
             // Pour effacer la sélection
             // brushGroup.call(brush.clear)
           }
