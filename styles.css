@@ -58,6 +58,10 @@ section ul li strong {
   font-size: 1.2em;
 }
 
+footer a {
+  color: #c87d55;
+}
+
 .grid-container {
   display: grid;
   grid-template-columns: 1fr 1fr; 

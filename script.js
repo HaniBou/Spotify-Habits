@@ -468,12 +468,19 @@ function createSpiderChart(data, containerId) {
   });
 }
 
-function loadSpiderChartForUser(userId, containerId, periods) {
+function loadSpiderChartForUser(userId, containerId, periods, dateRange) {
   const filePath = `Data/${userId}/Enriched_Streaming_History.json`;
   d3.json(filePath)
     .then((data) => {
+      let selectedData;
+      if (dateRange) {
+        selectedData = data.filter(d => new Date(d.ts) >= dateRange[0] && new Date(d.ts) <= dateRange[1]);
+      } else {
+        selectedData = data;
+      }
+
       const genreCounts = {};
-      processStreamingData(data, periods, genreCounts);
+      processStreamingData(selectedData, periods, genreCounts);
 
       const topGenres = getTopGenres(genreCounts);
       const spiderData = generateSpiderData(topGenres, periods);
@@ -484,27 +491,32 @@ function loadSpiderChartForUser(userId, containerId, periods) {
     })
     .catch((error) => {
       console.error("Erreur lors du chargement des données : ", error);
+      alert("Impossible de charger les données pour cet utilisateur.");
     });
 }
 
-// Initialisation des Spider Charts
-d3.json("Data/periode.json").then((periods) => {
-  const userSelect1 = document.getElementById("user-select-1");
-  const userSelect2 = document.getElementById("user-select-2");
-
-  // Charger les graphiques initiaux
-  loadSpiderChartForUser(userSelect1.value, "#spider-chart-1", periods);
-  loadSpiderChartForUser(userSelect2.value, "#spider-chart-2", periods);
-
-  // Ajouter des gestionnaires d'événements pour mettre à jour les graphiques
-  userSelect1.addEventListener("change", () => {
-    loadSpiderChartForUser(userSelect1.value, "#spider-chart-1", periods);
+function initializeSpiderCharts(filteredData) {
+  // Initialisation des Spider Charts
+  d3.json("Data/periode.json").then((periods) => {
+    const userSelect1 = document.getElementById("user-select-1");
+    const userSelect2 = document.getElementById("user-select-2");
+    
+    // Charger les graphiques initiaux
+    loadSpiderChartForUser(userSelect1.value, "#spider-chart-1", periods, filteredData);
+    loadSpiderChartForUser(userSelect2.value, "#spider-chart-2", periods, filteredData);
+    
+    // Ajouter des gestionnaires d'événements pour mettre à jour les graphiques
+    userSelect1.addEventListener("change", () => {
+      loadSpiderChartForUser(userSelect1.value, "#spider-chart-1", periods);
+    });
+    
+    userSelect2.addEventListener("change", () => {
+      loadSpiderChartForUser(userSelect2.value, "#spider-chart-2", periods);
+    });
   });
+}
 
-  userSelect2.addEventListener("change", () => {
-    loadSpiderChartForUser(userSelect2.value, "#spider-chart-2", periods);
-  });
-});
+initializeSpiderCharts(undefined);
 
 // ------------- TIMELINE -------------
 
@@ -717,10 +729,6 @@ function createTimeline(data, year){
           if (selection) {
             const [start, end] = selection.map(timeScale.invert);
             console.log('Selected range:', start, end);
-            // ICI POUR FAIRE N'IMPORTE QUOI DÈS QUE LA SÉLECTION EST FAITE
-            /** 
-             * TODO : TRANSITION SUR LES RECTANGLES SÉLECTIONNÉS
-            */
             
             let dataSubset = data.filter(d => new Date(d.ts) >= start && new Date(d.ts) <= end);
             console.log(dataSubset);
@@ -730,8 +738,7 @@ function createTimeline(data, year){
             d3.select("#donut-chart").selectAll("*").remove();
             createDonutChart(genreCounts, winningGenre);
 
-            // Pour effacer la sélection
-            // brushGroup.call(brush.clear)
+            initializeSpiderCharts([start, end]);
 
             // Pour afficher un label au dessus de la sélection
             const locale = 'fr-FR';
