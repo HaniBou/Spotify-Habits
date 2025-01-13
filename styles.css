@@ -37,6 +37,7 @@ footer {
   grid-row: 1; 
   text-align: center; 
   background-color: #f4f4f4; 
+  padding: 20px;
 }
 
 #donut-chart {
@@ -334,7 +335,7 @@ input:checked + .slider:before {
 }
 
 #yearSelectorDiv {
-  margin: 10px auto;
+  margin-bottom: 10px;
   display: flex;
   justify-content: center;
 }
