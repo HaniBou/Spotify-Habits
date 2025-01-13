@@ -13,7 +13,7 @@ pages:
     - find public/data -type f -name "*.json" -exec gzip -9 {} \;
     - find public/data -type f -name "*.csv" -exec gzip -9 {} \;
     # Optionnel : lister les fichiers volumineux pour vérifier
-    - du -ah public/data | sort -rh | head -20
+    - du -ah public/Data | sort -rh | head -20
   artifacts:
     paths:
       - public
