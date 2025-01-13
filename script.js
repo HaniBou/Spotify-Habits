@@ -28,7 +28,6 @@ document.querySelectorAll(".circle").forEach((circle) => {
 
     d3.json(filePath)
       .then(function (data) {
-<<<<<<< HEAD
         const genreCounts = {};
 
         data.forEach((entry) => {
@@ -49,10 +48,6 @@ document.querySelectorAll(".circle").forEach((circle) => {
         const winningGenre = Object.entries(genreCounts).reduce((a, b) =>
           a[1] > b[1] ? a : b
         )[0];
-=======
-        
-        let [filteredGenreCounts, winningGenre] = getCountsAndWinningGenre(data);
->>>>>>> 42d4d0d6985bdf8911d63fba9ecf979d20218bf8
 
         d3.select("#donut-chart").selectAll("*").remove();
 
