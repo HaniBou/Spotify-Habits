@@ -1,4 +1,3 @@
-# .gitlab-ci.yml
 stages:
   - deploy
 
@@ -6,9 +5,9 @@ pages:
   stage: deploy
   script:
     - mkdir public
-    - cp -r * public
+    - cp -r $(ls | grep -v public) public/
   artifacts:
     paths:
       - public
   only:
-    - main  # Changez "main" en fonction de votre branche par défaut
+    - main
