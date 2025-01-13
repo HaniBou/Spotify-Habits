@@ -15,8 +15,8 @@
   <body>
     <!-- Onglets de navigation -->
     <div class="tabs">
-      <div class="tab" data-tab="tab1">Visualisations actuelles</div>
-      <div class="tab active" data-tab="tab2">Spider Chart</div>
+      <div class="tab active" data-tab="tab1">Main Visualisation</div>
+      <div class="tab" data-tab="tab2">Spider Chart</div>
       <div class="tab" data-tab="tab3">À propos</div>
     </div>
 
@@ -43,25 +43,20 @@
 
       <!-- Conteneur principal -->
       <main class="grid-container">
-        <!-- Colonne gauche -->
-        <div class="left-panel">
-          <!-- Donut Chart -->
-          <section id="donut-chart" class="p-4">
-            <h2>Visualization of listened genres</h2>
-          </section>
-
-          <!-- Bar chart -->
-          <section id="Bars" class="p-4">
-            <h2>Bars</h2>
-          </section>
+        <!-- Timeline Chart -->
+        <div id="timeline_chart" class="full-row">
+          <h2>Timeline</h2>
+          <svg id="calendar-svg" width="600" height="300"></svg>
         </div>
-
-        <!-- Colonne droite -->
-        <div class="right-panel">
-          <section id="timeline_chart">
-            <h2>Calendrier</h2>
-            <svg id="calendar-svg" width="600" height="600"></svg>
-          </section>
+      
+        <!-- Donut Chart -->
+        <div id="donut-chart">
+          <h2>Visualization of listened genres</h2>
+        </div>
+      
+        <!-- Bar Chart -->
+        <div id="Bars">
+          <h2>Bars</h2>
         </div>
       </main>
     </div>
@@ -96,9 +91,10 @@
 
     <!-- About -->
     <div class="tab-content" id="tab3" > <!--style="background-image: url('images/banner/banner.avif'); background-size: cover; background-position: center; padding: 40px;"-->
-      <h2>À propos</h2>
-
       <section>
+      <h2>À propos</h2>
+      
+      
         <h3>Source des données</h3>
         <p>
           Les données utilisées dans ce projet proviennent de la plateforme Spotify. En effet, Spotify offre la possibilité d'accéder à des données personnelles sur les utilisateurs, via son API ouverte. Ces données incluent des informations détaillées sur les genres musicaux écoutés, les artistes, les morceaux et d'autres comportements d'écoute.
@@ -133,15 +129,21 @@
 
       <section>
         <h3>Source des codes utilisés</h3>
-        <p>
-          Le projet utilise principalement la bibliothèque JavaScript <a href="https://d3js.org" target="_blank">D3.js</a> pour la création de graphiques interactifs.
-        </p>
-        <p>
-          Le <strong>Donut Chart</strong> a été inspiré du code fourni sur <a href="https://observablehq.com/@d3/pie-chart-update" target="_blank">Observable</a>.
-        </p>
-        <p>
-          La Timeline a été inspirée du projet <a href="https://rawgit.com/patternfly/patternfly-timeline/master-dist/demo/">Patternfly-Timeline</a> dans la fonctionnalité, notamment pour l'utilisation de brush.
-        </p>
+        <ul>
+          <li>
+            Le projet utilise principalement la bibliothèque JavaScript 
+            <a href="https://d3js.org" target="_blank">D3.js</a> pour la création de graphiques interactifs.
+          </li>
+          <li>
+            Le <strong>Donut Chart</strong> a été inspiré du code fourni sur 
+            <a href="https://observablehq.com/@d3/pie-chart-update" target="_blank">Observable</a>.
+          </li>
+          <li>
+            La Timeline a été inspirée du projet 
+            <a href="https://rawgit.com/patternfly/patternfly-timeline/master-dist/demo/">Patternfly-Timeline</a> 
+            dans la fonctionnalité, notamment pour l'utilisation de brush.
+          </li>
+        </ul>
       </section>
 
       <section>

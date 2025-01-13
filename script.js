@@ -1,3 +1,26 @@
+// Manage the default tab and the tab switch
+const tabs = document.querySelectorAll('.tab');
+const contents = document.querySelectorAll('.tab-content');
+
+
+function activateTab(tabId) {
+  tabs.forEach((t) => t.classList.remove('active'));
+  contents.forEach((c) => c.classList.remove('active'));
+
+  document.querySelector(`.tab[data-tab="${tabId}"]`).classList.add('active');
+  document.getElementById(tabId).classList.add('active');
+}
+
+document.addEventListener('DOMContentLoaded', () => {
+  activateTab('tab1'); // Activer par défaut l'onglet "tab1"
+});
+
+tabs.forEach((tab) => {
+  tab.addEventListener('click', () => {
+    activateTab(tab.dataset.tab);
+  });
+});
+
 document.querySelectorAll(".circle").forEach((circle) => {
   circle.addEventListener("click", function () {
     const userId = this.id;
@@ -16,7 +39,7 @@ document.querySelectorAll(".circle").forEach((circle) => {
         });
 
         const filteredGenreCounts = Object.entries(genreCounts)
-          .filter(([genre, count]) => count > 20)
+          .filter(([genre, count]) => count > 200)
           .map(([category, value]) => ({
             category,
             value,
@@ -520,7 +543,7 @@ function createSpiderChart(data) {
 }
 
 function createTimeline(data, year){
-  const containerWidth = 800;
+  const containerWidth = 1200;
   const svgWidth = containerWidth
   const height = 200;
   const axisHeight = 100;
