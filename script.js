@@ -160,7 +160,7 @@ function createDonutChart(data, winningGenre) {
 
 // Gestion du toggle
 const toggle = document.getElementById("spider-toggle");
-const toggleLabel = document.getElementById("toggle-label");
+const toggleLabel = document.getElementById("toggle-label").querySelector("h2");
 
 
 // Bascule du mode comparatif
