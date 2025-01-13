@@ -76,7 +76,7 @@ footer {
 
 .spider-chart-panel {
   display: flex;
-  flex-direction: row;
+  justify-content: center; /* Center sections horizontally */
   gap: 20px;
 }
 
@@ -86,6 +86,14 @@ footer {
   padding: 25px;
   border-radius: 12px;
   box-shadow: 0 4px 10px rgba(0, 0, 0, 0.1); 
+}
+
+.spider-chart-panel .hidden {
+  display: none; /* Hide the section completely */
+}
+
+.spider-chart-panel:has(section:not(.hidden):only-of-type) {
+  justify-content: center; /* Center the single visible section */
 }
 
 section h2 {

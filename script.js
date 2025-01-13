@@ -161,21 +161,17 @@ function createDonutChart(data, winningGenre) {
 // Gestion du toggle
 const toggle = document.getElementById("spider-toggle");
 const toggleLabel = document.getElementById("toggle-label");
-const spiderChartContainer = document.getElementById("spider-chart-container");
-const spiderChartCompare = document.getElementById("spider-chart-compare");
 
-let selectedUsers = [];
 
 // Bascule du mode comparatif
 toggle.addEventListener("change", () => {
+  const section2 = document.getElementById('spider-chart2');
   if (toggle.checked) {
     toggleLabel.textContent = "Mode Comparaison activé";
-    spiderChartCompare.style.display = "block";
-    selectedUsers = [];
+    section2.classList.remove('hidden');
   } else {
     toggleLabel.textContent = "Mode Comparaison désactivé";
-    spiderChartCompare.style.display = "none";
-    selectedUsers = [];
+    section2.classList.add('hidden');
     d3.select("#spider-chart").selectAll("*").remove();
   }
 });
@@ -277,10 +273,10 @@ function createSpiderChart(data, containerId) {
   const levels = 5;
 
   const max = maxValue(data);
-  console.log("Hors fnction", max);
+
 
   const valMax = (Math.floor(max / 10) + 1) * 10;
-  console.log("valMax", valMax);
+
 
   const svg = d3
     .select(containerId)
@@ -475,7 +471,6 @@ function createSpiderChart(data, containerId) {
 
 function loadSpiderChartForUser(userId, containerId, periods) {
   const filePath = `Data/${userId}/Enriched_Streaming_History.json`;
-  console.log("user", userId);
   d3.json(filePath)
     .then((data) => {
       const genreCounts = {};
@@ -486,7 +481,6 @@ function loadSpiderChartForUser(userId, containerId, periods) {
       const percentageData = calculatePercentageByPeriod(spiderData);
 
       d3.select(containerId).selectAll("*").remove();
-      console.log("containerId", containerId);
       createSpiderChart(percentageData, containerId);
     })
     .catch((error) => {
