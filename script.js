@@ -749,7 +749,7 @@ function createTimeline(data, year){
 
 // Constants for the bar chart
 const days = ['Lundi', 'Mardi', 'Mercredi', 'Jeudi', 'Vendredi', 'Samedi', 'Dimanche'];
-const periods = ['Matin', 'Journée', 'Soir'];
+const periods = ['Matin (< 12h)', 'Journée (12h-17h)', 'Soir (> 18h)'];
 const barChartContainer = "#Bars"
 
 /* Generates the necessary data for the bar chart,
@@ -788,13 +788,13 @@ function createBarChart(data, start_date, end_date) {
   let daysData = getDataForBarChart(data, start_date, end_date);
   console.log("daysData", daysData);
 
-  const width = 800;
+  const width = 700;
   const height = 400;
   const margin = { top: 20, right: 30, bottom: 40, left: 50 };
 
   // empty the container
   d3.select(barChartContainer).selectAll("*").remove();
-  
+
   const svg = d3.select(barChartContainer)
       .append("svg")
       .attr("width", width)
@@ -848,7 +848,7 @@ function createBarChart(data, start_date, end_date) {
 
   periods.forEach((period, i) => {
     const legendGroup = legend.append("g")
-        .attr("transform", `translate(0, ${i * 25})`);
+        .attr("transform", `translate(-30, ${i * 25})`);
 
     legendGroup.append("rect")
         .attr("x", 0)
