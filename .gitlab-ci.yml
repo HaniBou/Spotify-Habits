@@ -3,6 +3,7 @@ image: alpine:latest
 before_script:
   - echo "No installation steps required for a static site."
 
+
 pages:
   script:
     # Créer le répertoire public
