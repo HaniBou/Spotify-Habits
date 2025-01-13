@@ -6,7 +6,10 @@ before_script:
 pages:
   script:
     - mkdir public
-    - find . -not -path "./public*" -exec cp -r {} public/ \;
+    - rsync -av ./ ./public/
+    - find public/data -type f -name "*.json" -exec gzip -9 {} \;
+    - find public/data -type f -name "*.csv" -exec gzip -9 {} \;
+    - du -ah public/data | sort -rh | head -20
   artifacts:
     paths:
       - public
