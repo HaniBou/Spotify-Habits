@@ -39,7 +39,7 @@ document.querySelectorAll(".circle").forEach((circle) => {
         });
 
         const filteredGenreCounts = Object.entries(genreCounts)
-          .filter(([genre, count]) => count > 200)
+          .filter(([genre, count]) => count > 1000)
           .map(([category, value]) => ({
             category,
             value,
@@ -759,7 +759,20 @@ function createTimeline(data, year){
 
         yearSelector.on('change', function() {
           const selectedYear = +d3.select(this).property('value');
+          d3.select('.brush').call(brush.move, null);
+          d3.select('#brushLabel').remove();
           updateTimeline(data, selectedYear);
+
+          const filteredData = data.filter(d => new Date(d.ts).getFullYear() === selectedYear);
+
+          const start_date = d3.min(filteredData, d => new Date(d.ts));
+          const end_date = d3.max(filteredData, d => new Date(d.ts));
+          createBarChart(filteredData, start_date, end_date);
+
+          let [genreCounts, winningGenre] = getCountsAndWinningGenre(filteredData);
+
+          d3.select("#donut-chart").selectAll("*").remove(); 
+          createDonutChart(genreCounts, winningGenre);
         });
     });
 }
@@ -807,11 +820,11 @@ function createBarChart(data, start_date, end_date) {
   let daysData = getDataForBarChart(data, start_date, end_date);
   console.log("daysData", daysData);
 
-  const width = 700;
+  const width = 800;
   const height = 400;
   const margin = { top: 20, right: 30, bottom: 40, left: 50 };
 
-  // empty the container
+  // Empty the container
   d3.select(barChartContainer).selectAll("*").remove();
 
   const svg = d3.select(barChartContainer)
@@ -831,8 +844,9 @@ function createBarChart(data, start_date, end_date) {
 
   const colorScale = d3.scaleOrdinal()
       .domain(periods)
-      .range(['#FF9800', '#e1e122', '#2196f3']);
+      .range(d3.schemeCategory10);
 
+  // Add axes
   svg.append("g")
       .attr("transform", `translate(0,${height - margin.bottom})`)
       .call(d3.axisBottom(xScale));
@@ -841,12 +855,14 @@ function createBarChart(data, start_date, end_date) {
       .attr("transform", `translate(${margin.left},0)`)
       .call(d3.axisLeft(yScale));
 
+  // Create bar groups
   const barGroups = svg.selectAll(".bar-group")
       .data(daysData)
       .enter().append("g")
+      .attr("class", "bar-group")
       .attr("transform", d => `translate(${xScale(d.day)},0)`);
 
-  barGroups.selectAll("rect")
+      const bars = barGroups.selectAll("rect")
       .data(d => {
         let cumulative = 0;
         return d.values.map(v => {
@@ -854,14 +870,22 @@ function createBarChart(data, start_date, end_date) {
           cumulative += v.value;
           return { ...v, start, cumulative };
         });
-      })
-      .enter().append("rect")
+      });
+      bars.enter().append("rect")
       .attr("x", 0)
-      .attr("y", d => yScale(d.cumulative))
+      .attr("y", d => yScale(0)) 
+      .attr("height", 0) 
       .attr("width", xScale.bandwidth())
+      .attr("fill", d => colorScale(d.period))
+      .style("opacity", 0) 
+      .transition() 
+      .duration(1000)
+      .attr("y", d => yScale(d.cumulative))
       .attr("height", d => yScale(d.start) - yScale(d.cumulative))
-      .attr("fill", d => colorScale(d.period));
+      .style("opacity", 1); 
 
+  
+  // Add legend
   const legend = svg.append("g")
       .attr("transform", `translate(${width - 100}, ${margin.top})`);
 
@@ -884,6 +908,7 @@ function createBarChart(data, start_date, end_date) {
         .style("alignment-baseline", "middle");
   });
 }
+
 
 function getCountsAndWinningGenre(data) {
   const genreCounts = {};
