@@ -339,7 +339,7 @@ document.querySelectorAll(".circle").forEach((circle) => {
   });
 });
 
-function createSpiderChart(data) {
+function createSpiderChart(data, containerId) {
   const width = 800;
   const height = 400;
   const radius = Math.min(width, height) / 2;
@@ -352,7 +352,7 @@ function createSpiderChart(data) {
   console.log("valMax", valMax);
 
   const svg = d3
-    .select("#spider-chart")
+    .select(containerId)
     .append("svg")
     .attr("width", width + 100)
     .attr("height", height + 100)
@@ -541,6 +541,46 @@ function createSpiderChart(data) {
       .text(d.genre);
   });
 }
+
+function loadSpiderChartForUser(userId, containerId, periods) {
+  const filePath = `Data/${userId}/Enriched_Streaming_History.json`;
+  console.log("user", userId);
+  d3.json(filePath)
+    .then((data) => {
+      const genreCounts = {};
+      processStreamingData(data, periods, genreCounts);
+
+      const topGenres = getTopGenres(genreCounts);
+      const spiderData = generateSpiderData(topGenres, periods);
+      const percentageData = calculatePercentageByPeriod(spiderData);
+
+      d3.select(containerId).selectAll("*").remove();
+      console.log("containerId", containerId);
+      createSpiderChart(percentageData, containerId);
+    })
+    .catch((error) => {
+      console.error("Erreur lors du chargement des données : ", error);
+    });
+}
+
+// Initialisation des Spider Charts
+d3.json("Data/periode.json").then((periods) => {
+  const userSelect1 = document.getElementById("user-select-1");
+  const userSelect2 = document.getElementById("user-select-2");
+
+  // Charger les graphiques initiaux
+  loadSpiderChartForUser(userSelect1.value, "#spider-chart-1", periods);
+  loadSpiderChartForUser(userSelect2.value, "#spider-chart-2", periods);
+
+  // Ajouter des gestionnaires d'événements pour mettre à jour les graphiques
+  userSelect1.addEventListener("change", () => {
+    loadSpiderChartForUser(userSelect1.value, "#spider-chart-1", periods);
+  });
+
+  userSelect2.addEventListener("change", () => {
+    loadSpiderChartForUser(userSelect2.value, "#spider-chart-2", periods);
+  });
+});
 
 // ------------- TIMELINE -------------
 

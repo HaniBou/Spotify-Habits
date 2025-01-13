@@ -74,6 +74,20 @@ footer {
   box-shadow: 0 4px 10px rgba(0, 0, 0, 0.1);
 }
 
+.spider-chart-panel {
+  display: flex;
+  flex-direction: row;
+  gap: 20px;
+}
+
+.spider-chart-panel section {
+  background-color: #ffffff;
+  border: 1px solid #ddd;
+  padding: 25px;
+  border-radius: 12px;
+  box-shadow: 0 4px 10px rgba(0, 0, 0, 0.1); 
+}
+
 section h2 {
   text-align: center;
   font-family: 'Roboto', Arial, sans-serif;
