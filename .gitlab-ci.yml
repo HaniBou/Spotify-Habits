@@ -10,7 +10,7 @@ pages:
     - cp script.js .public/
     - cp -r Images .public/
     - mkdir -p .public/Data
-    - cp Data/Abdu/Enriched_Streaming_History.json .public/Data/Abdu/
+    - cp Data/Abdu/Enriched_Streaming_History.json .public/Data/
     - cp Data/Thibault/Enriched_Streaming_History.json .public/Data/
     - cp Data/Hani/Enriched_Streaming_History.json .public/Data/
     - cp Data/periode.json .public/Data/
