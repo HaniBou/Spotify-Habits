@@ -1,16 +1,14 @@
-# The Docker image that will be used to build your app
 image: alpine:latest
-# Functions that should be executed before the build script is run
+
 before_script:
   - echo "No installation steps required for a static site."
+
 pages:
   script:
-    - Build Steps Enter steps to build a production version of your application.
+    - mkdir public
+    - cp -r * public
   artifacts:
     paths:
-      # The folder that contains the files to be exposed at the Page URL
       - public
   rules:
-    # This ensures that only pushes to the default branch will trigger
-    # a pages deploy
     - if: $CI_COMMIT_REF_NAME == $CI_DEFAULT_BRANCH
