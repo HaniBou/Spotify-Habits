@@ -445,7 +445,7 @@ function createSpiderChart(data, containerId) {
   // Add legend
   const legend = svg
     .append("g")
-    .attr("transform", `translate(${-width / 2 + 20}, ${-height / 2 + 20})`);
+    .attr("transform", `translate(${-width / 2 - 20}, ${-height / 2 - 20})`);
 
   data.forEach((d, i) => {
     const legendRow = legend
