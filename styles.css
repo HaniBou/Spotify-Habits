@@ -152,6 +152,11 @@ svg {
   background-repeat: no-repeat;
 }
 
+#welcome-svg {
+  display: block;
+  height: auto;
+  border-radius: 15px; 
+}
 .tooltip_donut {
   position: absolute;
   opacity: 0;
