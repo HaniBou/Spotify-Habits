@@ -266,7 +266,7 @@ function calculatePercentageByPeriod(data) {
 
 
 function createSpiderChart(data, containerId) {
-  const width = 800;
+  const width = 500;
   const height = 400;
   const radius = Math.min(width, height) / 2;
   const levels = 5;
