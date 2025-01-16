@@ -818,51 +818,51 @@ function getDataForBarChart(data, start_date, end_date) {
 // Creates the bar chart
 function createBarChart(data, start_date, end_date) {
   let daysData = getDataForBarChart(data, start_date, end_date);
-  console.log("daysData", daysData);
 
-  const width = 800;
-  const height = 400;
-  const margin = { top: 20, right: 30, bottom: 40, left: 50 };
+  const width = 900;
+  const height = 500;
+  const margin = { top: 50, right: 30, bottom: 40, left: 60 };
 
-  // Empty the container
-  d3.select(barChartContainer).selectAll("*").remove();
+  d3.select(barChartContainer).selectAll("*").remove(); // Empty the container
 
   const svg = d3.select(barChartContainer)
       .append("svg")
       .attr("width", width)
-      .attr("height", height);
+      .attr("height", height)
+      .style("background-color", "#f5f5f5");
 
   const xScale = d3.scaleBand()
       .domain(daysData.map(d => d.day))
-      .range([margin.left, width - margin.right])
+      .range([margin.top, height - margin.bottom])
       .padding(0.2);
 
   const yScale = d3.scaleLinear()
       .domain([0, d3.max(daysData, d => d3.sum(d.values, v => v.value))])
       .nice()
-      .range([height - margin.bottom, margin.top]);
+      .range([margin.left, width - margin.right]);
 
-  const colorScale = d3.scaleOrdinal()
-      .domain(periods)
-      .range(d3.schemeCategory10);
+  // Fixed color mapping for each period
+  const periodColors = {
+    [periods[0]]: "#FFA07A",
+    [periods[1]]: "#FFD700",
+    [periods[2]]: "#87CEFA"
+  };
 
-  // Add axes
   svg.append("g")
       .attr("transform", `translate(0,${height - margin.bottom})`)
-      .call(d3.axisBottom(xScale));
+      .call(d3.axisBottom(yScale));
 
   svg.append("g")
       .attr("transform", `translate(${margin.left},0)`)
-      .call(d3.axisLeft(yScale));
+      .call(d3.axisLeft(xScale));
 
-  // Create bar groups
   const barGroups = svg.selectAll(".bar-group")
       .data(daysData)
       .enter().append("g")
       .attr("class", "bar-group")
-      .attr("transform", d => `translate(${xScale(d.day)},0)`);
+      .attr("transform", d => `translate(0,${xScale(d.day)})`);
 
-      const bars = barGroups.selectAll("rect")
+  const bars = barGroups.selectAll("rect")
       .data(d => {
         let cumulative = 0;
         return d.values.map(v => {
@@ -871,34 +871,72 @@ function createBarChart(data, start_date, end_date) {
           return { ...v, start, cumulative };
         });
       });
-      bars.enter().append("rect")
-      .attr("x", 0)
-      .attr("y", d => yScale(0)) 
-      .attr("height", 0) 
-      .attr("width", xScale.bandwidth())
-      .attr("fill", d => colorScale(d.period))
-      .style("opacity", 0) 
-      .transition() 
+
+  // Append bars
+  bars.enter().append("rect")
+      .attr("x", d => yScale(d.start))
+      .attr("y", 0)
+      .attr("height", xScale.bandwidth())
+      .attr("width", d => yScale(d.cumulative) - yScale(d.start))
+      .attr("fill", d => periodColors[d.period])
+      .style("opacity", 0)
+      .transition()
       .duration(1000)
-      .attr("y", d => yScale(d.cumulative))
-      .attr("height", d => yScale(d.start) - yScale(d.cumulative))
-      .style("opacity", 1); 
+      .style("opacity", 1);
 
-  
-  // Add legend
+  // Append images as small squares inside the bars
+  bars.enter().append("image")
+      .attr("x", d => yScale(d.start) + 5)
+      .attr("y", 5)
+      .attr("width", 20)
+      .attr("height", 20)
+      .attr("href", d => {
+        // Map period to specific image
+        if (d.period === periods[0]) {
+          return 'Images/BarChart/Morning.png';
+        } else if (d.period === periods[1]) {
+          return 'Images/BarChart/Day.png';
+        } else if (d.period === periods[2]) {
+          return 'Images/BarChart/Evening.png';
+        }
+      })
+      .style("opacity", d => {
+        const barWidth = yScale(d.cumulative) - yScale(d.start);
+        const barHeight = xScale.bandwidth();
+        // Check if the bar is big enough for the image
+        return barWidth >= 25 && barHeight >= 25 ? 1 : 0;
+      })
+      .transition()
+      .duration(1000)
+      .style("opacity", d => {
+        const barWidth = yScale(d.cumulative) - yScale(d.start);
+        const barHeight = xScale.bandwidth();
+        return barWidth >= 25 && barHeight >= 25 ? 1 : 0;
+      });
+
+  // Adding a legend
   const legend = svg.append("g")
-      .attr("transform", `translate(${width - 100}, ${margin.top})`);
+      .attr("transform", `translate(${margin.left}, ${margin.top - 40})`);
 
+  let legendX = width / 6;
   periods.forEach((period, i) => {
     const legendGroup = legend.append("g")
-        .attr("transform", `translate(-30, ${i * 25})`);
+        .attr("transform", `translate(${legendX}, 0)`);
 
-    legendGroup.append("rect")
+    legendGroup.append("image")
         .attr("x", 0)
         .attr("y", 0)
         .attr("width", 20)
         .attr("height", 20)
-        .attr("fill", colorScale(period));
+        .attr("href", () => {
+          if (period === periods[0]) {
+            return 'Images/BarChart/Morning.png';
+          } else if (period === periods[1]) {
+            return 'Images/BarChart/Day.png';
+          } else if (period === periods[2]) {
+            return 'Images/BarChart/Evening.png';
+          }
+        });
 
     legendGroup.append("text")
         .attr("x", 30)
@@ -906,6 +944,8 @@ function createBarChart(data, start_date, end_date) {
         .text(period)
         .style("font-size", "12px")
         .style("alignment-baseline", "middle");
+
+    legendX += 200;
   });
 }
 
