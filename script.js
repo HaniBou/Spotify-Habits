@@ -868,36 +868,6 @@ function createBarChart(data) {
       .duration(1000)
       .style("opacity", 1);
 
-  // Append images as small squares inside the bars
-  bars.enter().append("image")
-      .attr("x", d => yScale(d.start) + 5)
-      .attr("y", 5)
-      .attr("width", 20)
-      .attr("height", 20)
-      .attr("href", d => {
-        // Map period to specific image
-        if (d.period === periods[0]) {
-          return 'Images/BarChart/Morning.png';
-        } else if (d.period === periods[1]) {
-          return 'Images/BarChart/Day.png';
-        } else if (d.period === periods[2]) {
-          return 'Images/BarChart/Evening.png';
-        }
-      })
-      .style("opacity", d => {
-        const barWidth = yScale(d.cumulative) - yScale(d.start);
-        const barHeight = xScale.bandwidth();
-        // Check if the bar is big enough for the image
-        return barWidth >= 25 && barHeight >= 25 ? 1 : 0;
-      })
-      .transition()
-      .duration(1000)
-      .style("opacity", d => {
-        const barWidth = yScale(d.cumulative) - yScale(d.start);
-        const barHeight = xScale.bandwidth();
-        return barWidth >= 25 && barHeight >= 25 ? 1 : 0;
-      });
-
   // Adding a legend
   const legend = svg.append("g")
       .attr("transform", `translate(${margin.left}, ${margin.top - 40})`);
@@ -907,21 +877,6 @@ function createBarChart(data) {
     const legendGroup = legend.append("g")
         .attr("transform", `translate(${legendX}, 0)`);
 
-    legendGroup.append("image")
-        .attr("x", 0)
-        .attr("y", 0)
-        .attr("width", 20)
-        .attr("height", 20)
-        .attr("href", () => {
-          if (period === periods[0]) {
-            return 'Images/BarChart/Morning.png';
-          } else if (period === periods[1]) {
-            return 'Images/BarChart/Day.png';
-          } else if (period === periods[2]) {
-            return 'Images/BarChart/Evening.png';
-          }
-        });
-
     legendGroup.append("text")
         .attr("x", 30)
         .attr("y", 15)
@@ -929,6 +884,13 @@ function createBarChart(data) {
         .style("font-size", "12px")
         .style("alignment-baseline", "middle");
 
+    legendGroup.append("rect")
+        .attr("x", 0)
+        .attr("y", 0)
+        .attr("width", 20)
+        .attr("height", 20)
+        .attr("fill", periodColors[period]);
+    
     legendX += 200;
   });
 }
