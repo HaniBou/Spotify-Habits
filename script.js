@@ -3,6 +3,7 @@ const tabs = document.querySelectorAll('.tab');
 const contents = document.querySelectorAll('.tab-content');
 
 let current_data = [];
+let sub_data = [];
 
 function activateTab(tabId) {
   tabs.forEach((t) => t.classList.remove('active'));
@@ -39,10 +40,12 @@ document.querySelectorAll(".circle").forEach((circle) => {
           }
         });
 
-        current_data = data;
+        let initial_year = 2024
+
+        current_data = data.filter(d => new Date(d.ts).getFullYear() === initial_year);
 
         d3.select("#timeline_chart").selectAll("*").remove();
-        createTimeline(current_data, 2024);
+        createTimeline(data, initial_year);
 
         createDonutChart(current_data);
         createBarChart(current_data);
@@ -719,9 +722,9 @@ function createTimeline(data, year){
           if (selection) {
             const [start, end] = selection.map(timeScale.invert);
             console.log('Selected range:', start, end);
-            
-            let dataSubset = current_data.filter(d => new Date(d.ts) >= start && new Date(d.ts) <= end);
-            update_viz(dataSubset);
+
+            sub_data = current_data.filter(d => new Date(d.ts) >= start && new Date(d.ts) <= end);
+            update_viz(sub_data);
             initializeSpiderCharts([start, end]);
 
             // Pour afficher un label au dessus de la sélection
@@ -747,18 +750,15 @@ function createTimeline(data, year){
           d3.select('#brushLabel').remove();
 
           current_data = data.filter(d => new Date(d.ts).getFullYear() === year_selected);
-          start_date = d3.min(filteredData, d => new Date(d.ts));
-          end_date = d3.max(filteredData, d => new Date(d.ts));
+          sub_data = [];
 
           updateTimeline(current_data, year_selected);
-
           update_viz(current_data);
         });
     });
 }
 
 function update_viz(filteredData) {
-
   createBarChart(filteredData);
   createDonutChart(filteredData);
 }
@@ -801,13 +801,13 @@ function getDataForBarChart(filteredData) {
 
 // Creates the bar chart
 function createBarChart(data) {
+  d3.select(barChartContainer).selectAll("*").remove(); // Empty the container
+
   let daysData = getDataForBarChart(data);
 
   const width = 900;
   const height = 500;
   const margin = { top: 50, right: 30, bottom: 40, left: 60 };
-
-  d3.select(barChartContainer).selectAll("*").remove(); // Empty the container
 
   const svg = d3.select(barChartContainer)
       .append("svg")

@@ -15,8 +15,7 @@
   <!-- Onglets de navigation -->
   <div class="tabs">
     <div class="tab active" data-tab="tab1"><strong>Visualisation principale</strong></div>
-    <div class="tab" data-tab="tab2"><strong>Spider Chart</strong></div>
-    <div class="tab" data-tab="tab3"><strong> À propos </strong></div>
+    <div class="tab" data-tab="tab2"><strong> À propos </strong></div>
   </div>
 
   <!-- Contenu des onglets -->
@@ -59,55 +58,50 @@
       <div id="Bars">
         <h2>Bars</h2>
       </div>
+
+      <!-- Spider Chart -->
+      <div id="spider-chart-panel">
+        <div class="toggle-container">
+          <label class="switch">
+            <input type="checkbox" id="spider-toggle" />
+            <span class="slider"></span>
+          </label>
+          <span id="toggle-label"><h2>Mode Comparaison </h2></span>
+        </div>
+
+        <div class="charts-wrapper">
+          <section id="spider-chart" class="p-4">
+            <div class="spider-chart-wrapper">
+              <label for="user-select-1">Utilisateur 1 : </label>
+              <select id="user-select-1">
+                <option value="Abdu">Abdu</option>
+                <option value="Hani">Hani</option>
+                <option value="Nassim">Nassim</option>
+                <option value="Thibault">Thibault</option>
+              </select>
+              <div id="spider-chart-1"></div>
+            </div>
+          </section>
+
+          <section id="spider-chart2" class="p-4 hidden">
+            <div class="spider-chart-wrapper">
+              <label for="user-select-2">Utilisateur 2 :</label>
+              <select id="user-select-2">
+                <option value="Abdu">Abdu</option>
+                <option value="Hani">Hani</option>
+                <option value="Nassim">Nassim</option>
+                <option value="Thibault">Thibault</option>
+              </select>
+              <div id="spider-chart-2"></div>
+            </div>
+          </section>
+        </div>
+      </div>
     </main>
   </div>
 
-  <div class="tab-content active" id="tab2">
-
-    <header class="cover-image"></header>
-
-    <div class="toggle-container">
-      <label class="switch">
-        <input type="checkbox" id="spider-toggle" />
-        <span class="slider"></span>
-      </label>
-      <span id="toggle-label"><h2>Mode Comparaison </h2></span>
-    </div>
-
-    <div class="spider-chart-panel">
-
-      <section id="spider-chart" class="p-4">
-        <div class="spider-chart-wrapper">
-          <label for="user-select-1">Utilisateur 1 : </label>
-          <select id="user-select-1">
-            <option value="Abdu">Abdu</option>
-            <option value="Hani">Hani</option>
-            <option value="Nassim">Nassim</option>
-            <option value="Thibault">Thibault</option>
-          </select>
-          <div id="spider-chart-1"></div>
-        </div>
-      </section>
-      
-      <section id="spider-chart2" class="p-4 hidden">
-        <div class="spider-chart-wrapper">
-          <label for="user-select-2">Utilisateur 2 :</label>
-          <select id="user-select-2">
-            <option value="Abdu">Abdu</option>
-            <option value="Hani">Hani</option>
-            <option value="Nassim">Nassim</option>
-            <option value="Thibault">Thibault</option>
-          </select>
-          <div id="spider-chart-2"></div>
-        </div>
-      </section>
-    
-    </div>
-
-  </div>
-
   <!-- About -->
-  <div class="tab-content" id="tab3">
+  <div class="tab-content" id="tab2">
     <!--style="background-image: url('images/banner/banner.avif'); background-size: cover; background-position: center; padding: 40px;"-->
     <section>
       <h2>À propos</h2>

@@ -90,6 +90,38 @@ footer a {
   background-color: #e3f2fd;
   padding: 20px;
 }
+#spider-chart-panel {
+  grid-column: 1 / 3;
+  grid-row: 3;
+  background-color: #f4f4f4;
+  padding: 20px;
+}
+
+.toggle-container {
+  text-align: center;
+  margin-bottom: 20px;
+}
+
+#spider-chart-panel .charts-wrapper {
+  display: flex;
+  justify-content: space-around; /* Aligne horizontalement les deux sections */
+  align-items: center;
+  gap: 20px; /* Ajoute de l'espace entre les charts */
+}
+
+#spider-chart, #spider-chart2 {
+  flex: 1; /* Permet aux sections de s'ajuster à l'espace disponible */
+  text-align: center;
+}
+
+#spider-chart .spider-chart-wrapper,
+#spider-chart2 .spider-chart-wrapper {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+
+
 
 .left-panel {
   display: flex;
