@@ -500,11 +500,12 @@ function loadSpiderChartForUser(userId, containerId, periods, dateRange) {
       let selectedData;
       if (dateRange) {
         selectedData = data.filter(d => new Date(d.ts) >= dateRange[0] && new Date(d.ts) <= dateRange[1]);
+
       } else {
         selectedData = data.filter(d => new Date(d.ts).getFullYear() === current_year);
-        if (selectedData.length === 0) {
-          selectedData = data;
-        }
+      }
+      if (selectedData.length === 0) {
+        selectedData = data;
       }
 
       const genreCounts = {};
