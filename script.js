@@ -2,6 +2,7 @@
 const tabs = document.querySelectorAll('.tab');
 const contents = document.querySelectorAll('.tab-content');
 
+let current_data = [];
 
 function activateTab(tabId) {
   tabs.forEach((t) => t.classList.remove('active'));
@@ -38,27 +39,13 @@ document.querySelectorAll(".circle").forEach((circle) => {
           }
         });
 
-        const filteredGenreCounts = Object.entries(genreCounts)
-          .filter(([genre, count]) => count > 1000)
-          .map(([category, value]) => ({
-            category,
-            value,
-          }));
+        current_data = data;
 
-        const winningGenre = Object.entries(genreCounts).reduce((a, b) =>
-          a[1] > b[1] ? a : b
-        )[0];
-
-        d3.select("#donut-chart").selectAll("*").remove();
-
-        createDonutChart(filteredGenreCounts, winningGenre);
-        
         d3.select("#timeline_chart").selectAll("*").remove();
-        createTimeline(data, 2024);
+        createTimeline(current_data, 2024);
 
-        const start_date = d3.min(data, (d)=>new Date(d.ts)); // TODO : use selected value insted of only hardcoded values
-        const end_date = d3.max(data, (d)=>new Date(d.ts));
-        createBarChart(data, start_date, end_date);
+        createDonutChart(current_data);
+        createBarChart(current_data);
       })
       .catch((error) => {
         console.error("Erreur lors du chargement du fichier JSON : ", error);
@@ -67,7 +54,10 @@ document.querySelectorAll(".circle").forEach((circle) => {
   });
 });
 
-function createDonutChart(data, winningGenre) {
+function createDonutChart(filteredData) {
+  d3.select("#donut-chart").selectAll("*").remove();
+  let [data, winningGenre] = getCountsAndWinningGenre(filteredData);
+
   const width = 400;
   const height = 400;
   const outerRadius = height / 2 - 10;
@@ -682,8 +672,8 @@ function createTimeline(data, year){
           d3.select(this).style("opacity", 1);
         });
 
-        function updateTimeline(data, year) {
-          const filteredData = data.filter(d => new Date(d.ts).getFullYear() === year);
+        function updateTimeline(data, year_selected) {
+          const filteredData = data.filter(d => new Date(d.ts).getFullYear() === year_selected);
         
           // Update the time scale's domain
           const earliestDate = d3.min(filteredData, d => new Date(d.ts));
@@ -721,7 +711,7 @@ function createTimeline(data, year){
             .call(axis);
           
           // Update the title
-          title.text(`Écoutes selon les périodes de l'année ${year}`)
+          title.text(`Écoutes selon les périodes de l'année ${year_selected}`)
         }
 
         function brushed(event) {
@@ -730,14 +720,8 @@ function createTimeline(data, year){
             const [start, end] = selection.map(timeScale.invert);
             console.log('Selected range:', start, end);
             
-            let dataSubset = data.filter(d => new Date(d.ts) >= start && new Date(d.ts) <= end);
-            console.log(dataSubset);
-            createBarChart(dataSubset, start, end);
-
-            let [genreCounts, winningGenre] = getCountsAndWinningGenre(dataSubset);
-            d3.select("#donut-chart").selectAll("*").remove();
-            createDonutChart(genreCounts, winningGenre);
-
+            let dataSubset = current_data.filter(d => new Date(d.ts) >= start && new Date(d.ts) <= end);
+            update_viz(dataSubset);
             initializeSpiderCharts([start, end]);
 
             // Pour afficher un label au dessus de la sélection
@@ -758,23 +742,25 @@ function createTimeline(data, year){
         }
 
         yearSelector.on('change', function() {
-          const selectedYear = +d3.select(this).property('value');
+          let year_selected = +d3.select(this).property('value');
           d3.select('.brush').call(brush.move, null);
           d3.select('#brushLabel').remove();
-          updateTimeline(data, selectedYear);
 
-          const filteredData = data.filter(d => new Date(d.ts).getFullYear() === selectedYear);
+          current_data = data.filter(d => new Date(d.ts).getFullYear() === year_selected);
+          start_date = d3.min(filteredData, d => new Date(d.ts));
+          end_date = d3.max(filteredData, d => new Date(d.ts));
 
-          const start_date = d3.min(filteredData, d => new Date(d.ts));
-          const end_date = d3.max(filteredData, d => new Date(d.ts));
-          createBarChart(filteredData, start_date, end_date);
+          updateTimeline(current_data, year_selected);
 
-          let [genreCounts, winningGenre] = getCountsAndWinningGenre(filteredData);
-
-          d3.select("#donut-chart").selectAll("*").remove(); 
-          createDonutChart(genreCounts, winningGenre);
+          update_viz(current_data);
         });
     });
+}
+
+function update_viz(filteredData) {
+
+  createBarChart(filteredData);
+  createDonutChart(filteredData);
 }
 
 // ------------- BAR CHART -------------
@@ -786,9 +772,7 @@ const barChartContainer = "#Bars"
 
 /* Generates the necessary data for the bar chart,
 meaning the number of listens per day of the week and per period of the day */
-function getDataForBarChart(data, start_date, end_date) {
-    const filteredData = data.filter(d => new Date(d.ts) >= start_date && new Date(d.ts) <= end_date);
-
+function getDataForBarChart(filteredData) {
     const dayCounts = {};
 
     days.forEach(day => dayCounts[day] = {});
@@ -816,8 +800,8 @@ function getDataForBarChart(data, start_date, end_date) {
 }
 
 // Creates the bar chart
-function createBarChart(data, start_date, end_date) {
-  let daysData = getDataForBarChart(data, start_date, end_date);
+function createBarChart(data) {
+  let daysData = getDataForBarChart(data);
 
   const width = 900;
   const height = 500;
