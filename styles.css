@@ -74,14 +74,14 @@ footer a {
   grid-column: 1 / 3; 
   grid-row: 1; 
   text-align: center; 
-  background-color: #f4f4f4; 
+  background-color: #e3f2fd;
   padding: 20px;
 }
 
 #donut-chart {
   grid-column: 1;
   grid-row: 2; 
-  background-color: #e8f5e9; 
+  background-color: #e3f2fd;
   padding: 20px;
 }
 #Bars {
@@ -114,14 +114,20 @@ footer a {
   text-align: center;
 }
 
+#spider-chart {
+  background-color: #e3f2fd;
+}
+
+#spider-chart2 {
+  background-color: #ffcccc;
+}
+
 #spider-chart .spider-chart-wrapper,
 #spider-chart2 .spider-chart-wrapper {
   display: flex;
   flex-direction: column;
   align-items: center;
 }
-
-
 
 .left-panel {
   display: flex;
@@ -256,6 +262,18 @@ svg {
   visibility: visible;
 }
 
+.circle.selected1 {
+  border: 10px solid blue;
+  border-radius: 50%; /* Assure que la bordure reste circulaire */
+  padding: 2px; /* Optionnel : ajuste l'espace à l'intérieur si nécessaire */
+}
+
+.circle.selected2 {
+  border: 10px solid red;
+  border-radius: 50%; /* Assure que la bordure reste circulaire */
+  padding: 2px; /* Optionnel : ajuste l'espace à l'intérieur si nécessaire */
+}
+
 .tabs {
   display: flex;
   justify-content: space-around;  
@@ -323,7 +341,6 @@ svg {
   text-align: justify;
 
 }
-
 
 .toggle-container {
   display: flex;
@@ -402,7 +419,6 @@ input:checked + .slider:before {
 #tab3 {
   padding: 0 3rem;
 }
-
 
 .spider-chart-wrapper {
   display: flex;

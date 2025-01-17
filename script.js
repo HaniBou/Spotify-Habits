@@ -4,6 +4,7 @@ const contents = document.querySelectorAll('.tab-content');
 
 let current_data = [];
 let sub_data = [];
+let current_year = 2024
 
 function activateTab(tabId) {
   tabs.forEach((t) => t.classList.remove('active'));
@@ -23,37 +24,67 @@ tabs.forEach((tab) => {
   });
 });
 
+let clickedCircles = [];
+
 document.querySelectorAll(".circle").forEach((circle) => {
   circle.addEventListener("click", function () {
-    const userId = this.id;
-    const filePath = `Data/${userId}/Enriched_Streaming_History.json`;
+    clickedCircles.forEach((c) => c.classList.remove("selected1", "selected2"));
 
-    d3.json(filePath)
-      .then(function (data) {
-        const genreCounts = {};
+    let previous_amount = clickedCircles.length;
 
-        data.forEach((entry) => {
-          if (entry.genres) {
-            entry.genres.forEach((genre) => {
-              genreCounts[genre] = (genreCounts[genre] || 0) + 1;
+    if (!clickedCircles.includes(this)) {
+      clickedCircles.push(this); // add new element
+    }
+    else {
+      clickedCircles.splice(clickedCircles.indexOf(this), 1); // remove it if it's already in the array
+    }
+
+    if (clickedCircles.length > 2) {
+      clickedCircles.pop(); // remove the last element if there are more than 2
+    }
+
+    if (clickedCircles[0]) clickedCircles[0].classList.add("selected1");
+    if (clickedCircles[1]) clickedCircles[1].classList.add("selected2");
+
+    let current_amount = clickedCircles.length;
+
+    if (previous_amount === 0 && current_amount === 1) {
+      const userId = this.id;
+      const filePath = `Data/${userId}/Enriched_Streaming_History.json`;
+
+      d3.json(filePath)
+          .then(function (data) {
+            const genreCounts = {};
+
+            data.forEach((entry) => {
+              if (entry.genres) {
+                entry.genres.forEach((genre) => {
+                  genreCounts[genre] = (genreCounts[genre] || 0) + 1;
+                });
+              }
             });
-          }
-        });
 
-        let initial_year = 2024
+            current_data = data.filter(d => new Date(d.ts).getFullYear() === current_year);
 
-        current_data = data.filter(d => new Date(d.ts).getFullYear() === initial_year);
+            d3.select("#timeline_chart").selectAll("*").remove();
+            createTimeline(data, current_year);
 
+            update_viz(current_data);
+          })
+          .catch((error) => {
+            console.error("Erreur lors du chargement du fichier JSON : ", error);
+            alert("Impossible de charger les données pour cet utilisateur.");
+          });
+    }
+    else if (previous_amount !== 0 && current_amount === 0) {
         d3.select("#timeline_chart").selectAll("*").remove();
-        createTimeline(data, initial_year);
+        d3.select("#donut-chart").selectAll("*").remove();
+        d3.select("#Bars").selectAll("*").remove();
+    }
 
-        createDonutChart(current_data);
-        createBarChart(current_data);
-      })
-      .catch((error) => {
-        console.error("Erreur lors du chargement du fichier JSON : ", error);
-        alert("Impossible de charger les données pour cet utilisateur.");
-      });
+    if (previous_amount !== current_amount) {
+      initializeSpiderCharts(undefined);
+    }
   });
 });
 
@@ -462,6 +493,7 @@ function createSpiderChart(data, containerId) {
 }
 
 function loadSpiderChartForUser(userId, containerId, periods, dateRange) {
+  console.log("Adding spider chart for user", userId, "in", containerId, "with date range", dateRange, "and periods", periods);
   const filePath = `Data/${userId}/Enriched_Streaming_History.json`;
   d3.json(filePath)
     .then((data) => {
@@ -469,7 +501,10 @@ function loadSpiderChartForUser(userId, containerId, periods, dateRange) {
       if (dateRange) {
         selectedData = data.filter(d => new Date(d.ts) >= dateRange[0] && new Date(d.ts) <= dateRange[1]);
       } else {
-        selectedData = data;
+        selectedData = data.filter(d => new Date(d.ts).getFullYear() === current_year);
+        if (selectedData.length === 0) {
+          selectedData = data;
+        }
       }
 
       const genreCounts = {};
@@ -491,21 +526,15 @@ function loadSpiderChartForUser(userId, containerId, periods, dateRange) {
 function initializeSpiderCharts(filteredData) {
   // Initialisation des Spider Charts
   d3.json("Data/periode.json").then((periods) => {
-    const userSelect1 = document.getElementById("user-select-1");
-    const userSelect2 = document.getElementById("user-select-2");
-    
     // Charger les graphiques initiaux
-    loadSpiderChartForUser(userSelect1.value, "#spider-chart-1", periods, filteredData);
-    loadSpiderChartForUser(userSelect2.value, "#spider-chart-2", periods, filteredData);
-    
-    // Ajouter des gestionnaires d'événements pour mettre à jour les graphiques
-    userSelect1.addEventListener("change", () => {
-      loadSpiderChartForUser(userSelect1.value, "#spider-chart-1", periods);
-    });
-    
-    userSelect2.addEventListener("change", () => {
-      loadSpiderChartForUser(userSelect2.value, "#spider-chart-2", periods);
-    });
+    if (clickedCircles.length > 0) {
+      let id_user1 = clickedCircles[0].id;
+      loadSpiderChartForUser(id_user1, "#spider-chart-1", periods, filteredData);
+    }
+    if (clickedCircles.length > 1) {
+      let id_user2 = clickedCircles[1].id;
+      loadSpiderChartForUser(id_user2, "#spider-chart-2", periods, filteredData);
+    }
   });
 }
 
@@ -745,15 +774,16 @@ function createTimeline(data, year){
         }
 
         yearSelector.on('change', function() {
-          let year_selected = +d3.select(this).property('value');
+          current_year = +d3.select(this).property('value');
           d3.select('.brush').call(brush.move, null);
           d3.select('#brushLabel').remove();
 
-          current_data = data.filter(d => new Date(d.ts).getFullYear() === year_selected);
+          current_data = data.filter(d => new Date(d.ts).getFullYear() === current_year);
           sub_data = [];
 
-          updateTimeline(current_data, year_selected);
+          updateTimeline(current_data, current_year);
           update_viz(current_data);
+          initializeSpiderCharts(undefined);
         });
     });
 }
